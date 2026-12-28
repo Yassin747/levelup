@@ -122,7 +122,7 @@ test('reaching a new level is announced before and after', async () => {
   expect(screen.getByText('This takes you to level 2.')).toBeTruthy();
   press('Collect 40 XP');
   await heading('Home');
-  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Level 2!+40 XP'));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Level 2!+40 XPNew: Wildflowers'));
   expect(levelText()).toContain('32 of 200 XP');
 });
 

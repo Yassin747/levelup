@@ -2,6 +2,7 @@
 export const colors = {
   background: '#14201a',
   bar: '#2b2418',
+  night: '#101a30',
   panel: '#23342a',
   outline: '#120d0c',
   edge: '#6e583d',

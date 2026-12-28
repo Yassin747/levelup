@@ -23,6 +23,7 @@ Every push to `main` that passes the checks is deployed to GitHub Pages.
 - `src/logic` rules as plain TypeScript, with no screens or storage
 - `src/data` saving and loading
 - `src/ui` screens
+- `tools/draw-art.py` draws the backyard pictures in `public/art`
 
 ## Food values
 
