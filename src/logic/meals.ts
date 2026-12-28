@@ -52,6 +52,6 @@ export function mealsFrom(items: readonly MealItem[]): Meal[] {
   );
 }
 
-/** XP is always worked out from what is logged, so removing food removes its XP. */
-export const totalXp = (items: readonly MealItem[]) =>
+/** Meal XP is always worked out from what is logged, so removing food removes its XP. */
+export const mealsXp = (items: readonly MealItem[]) =>
   mealsFrom(items).reduce((sum, meal) => sum + mealXpFor(meal.items), 0);

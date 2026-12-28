@@ -33,7 +33,7 @@ test('logging a searched food fills the diary and earns XP', async () => {
 
   follow('Home');
   await heading('Home');
-  expect(screen.getByText('2 XP')).toBeTruthy();
+  expect(screen.getByText('2 of 100 XP')).toBeTruthy();
 });
 
 test('a food eaten before takes two taps, with the same amount', async () => {

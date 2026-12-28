@@ -38,20 +38,49 @@ test('updating from the first version keeps the profile', async () => {
 
   const storage = createDexieStorage('test-upgrade');
   expect(await storage.loadProfile()).toEqual(profile);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [], foods: [] });
+  expect(await storage.loadLog()).toEqual({ items: [], days: [], foods: [], bonuses: [] });
 });
 
-test('logged food, days and saved foods survive reopening, and can be removed', async () => {
+test('updating from the meal logging version keeps everything and hands out streaks already earned', async () => {
+  const dates = ['2026-03-10', '2026-03-11', '2026-03-12'];
+  const items = dates.flatMap((date) => [logged({ date, slot: 'lunch' }), logged({ date, slot: 'dinner' })]);
+  const days = dates.map((date) => ({ date, goalKcal: 2200 }));
+  const mine = { ...rice, id: 'mine', source: 'mine' as const };
+  const old = new Dexie('test-upgrade-meals');
+  old.version(2).stores({ profile: '', items: 'id', days: 'date', foods: 'id' });
+  await old.table('profile').put(profile, 'me');
+  await old.table('items').bulkPut(items);
+  await old.table('days').bulkPut(days);
+  await old.table('foods').put(mine);
+  old.close();
+
+  const storage = createDexieStorage('test-upgrade-meals');
+  expect(await storage.loadProfile()).toEqual(profile);
+  const log = await storage.loadLog();
+  expect(log.items.sort((a, b) => a.addedAt - b.addedAt)).toEqual(items);
+  expect(log.days).toEqual(days);
+  expect(log.foods).toEqual([mine]);
+  expect(log.bonuses).toEqual([{ date: '2026-03-12', days: 3, xp: 10 }]);
+});
+
+test('logged food, days, bonuses and saved foods survive reopening, and can be removed', async () => {
   const item = logged();
   const day = { date: item.date, goalKcal: 2200 };
   const mine = { ...rice, id: 'mine', source: 'mine' as const };
+  const bonus = { date: item.date, days: 3, xp: 10 };
   const storage = createDexieStorage('test-log');
-  await storage.putItems([item], day);
+  await storage.putItems([item], day, [bonus]);
   await storage.putFood(mine);
-  expect(await createDexieStorage('test-log').loadLog()).toEqual({ items: [item], days: [day], foods: [mine] });
+  expect(await createDexieStorage('test-log').loadLog()).toEqual({
+    items: [item],
+    days: [day],
+    foods: [mine],
+    bonuses: [bonus],
+  });
 
-  await storage.putDay({ ...day, goalKcal: 2000 });
+  const changed = { ...day, goalKcal: 2000, finished: true };
+  await storage.putDay(changed);
   await storage.deleteItem(item.id);
   await storage.deleteFood(mine.id);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [{ ...day, goalKcal: 2000 }], foods: [] });
+  expect(await storage.loadLog()).toEqual({ items: [], days: [changed], foods: [], bonuses: [bonus] });
 });

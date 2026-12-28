@@ -11,6 +11,8 @@ export const colors = {
   onGold: '#2a1a06',
   field: '#18241d',
   error: '#ff9d8a',
+  good: '#7ccf6a',
+  near: '#8f8446',
 } as const;
 
 export const fonts = {
