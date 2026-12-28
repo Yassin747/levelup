@@ -152,6 +152,23 @@ def backyard():
     return im
 
 
+# ---------- tiles that make the scene taller on tall phones ----------
+def sky_tile():
+    random.seed(11)
+    im = new(W, 64, '#101a30'); p = Pen(im)
+    for _ in range(26):
+        p.box(random.randrange(W), random.randrange(64), 1, 1, random.choice(['#fff3cf', '#9db8c4', '#6f8fa0']))
+    return im
+
+
+def lawn_tile():
+    random.seed(12)
+    im = new(W, 64, '#275a30'); p = Pen(im)
+    for _ in range(300):
+        p.box(random.randrange(W), random.randrange(62), 1, random.choice([1, 2, 2]), random.choice(['#33743a', '#1f4a27', '#3f8a42', '#22502a']))
+    return im
+
+
 # ---------- things to unlock ----------
 def flowers(p):
     random.seed(3)
@@ -288,6 +305,15 @@ ITEMS = {
     'dumbbells': (dumbbells, True, (58, 156, 28)), 'garden-bed': (garden_bed, True, (2, 170, 54)), 'dog': (dog, True, (148, 170, 26)),
 }
 
+def flower_icon():
+    """The wildflowers are spread over the whole yard, so their preview shows a few up close."""
+    im = new(22, 16); p = Pen(im)
+    for x, y, c, l in ((3, 4, '#ff8fab', '#ffd0dc'), (10, 1, '#ffd54a', '#fff3b0'), (17, 5, '#c9b8ff', '#ffffff')):
+        p.box(x, y + 4, 1, 15 - y - 4, '#4c9a45'); p.box(x + 1, y + 7, 2, 1, '#69b354')
+        p.box(x - 2, y + 1, 5, 3, c); p.box(x - 1, y, 3, 5, c); p.box(x - 1, y + 1, 1, 1, l); p.box(x, y + 2, 1, 1, '#e8a21d')
+    return outline(im)
+
+
 # ---------- the character ----------
 CW, CH = 56, 76
 SKINS = [('#ffd9b8', '#f0b48a', '#c9825c', '#8f5238'), ('#e8b184', '#cf9062', '#a5683f', '#6f4026'), ('#b87a4c', '#9a6038', '#734424', '#4a2a16'), ('#8a5a3a', '#6d4329', '#4e2e1b', '#321c10')]
@@ -399,6 +425,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     save = lambda im, name: im.quantize(255, method=Image.Quantize.FASTOCTREE).save(OUT / f'{name}.png', optimize=True)
     backyard().convert('RGB').quantize(128, dither=Image.Dither.NONE).save(OUT / 'backyard.png', optimize=True)
+    save(flower_icon(), 'icon-flowers')
+    for name, tile in (('sky', sky_tile()), ('lawn', lawn_tile())): save(tile, name)
     places = {}
     for name, (draw, lined, shade) in ITEMS.items():
         im = new(); draw(Pen(im))

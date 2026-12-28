@@ -18,6 +18,7 @@ test('restoring asks first, then shows the restored data', async () => {
   const storage = fakeStorage(saved);
   open(storage, '/me');
   await heading('Me');
+  press('Data');
   choose(copy);
   expect(await screen.findByText(/replaces everything/)).toBeTruthy();
   press('Cancel');
@@ -35,6 +36,7 @@ test('a wrong file is refused and changes nothing', async () => {
   const storage = fakeStorage(saved);
   open(storage, '/me');
   await heading('Me');
+  press('Data');
   choose('{"hello": 1}');
   expect((await screen.findByRole('alert')).textContent).toContain('isn’t a LevelUp copy');
   expect(storage.replaceAll).not.toHaveBeenCalled();
@@ -55,6 +57,7 @@ test('saving a copy hands the file to the phone', async () => {
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share, canShare: () => true }));
   open(fakeStorage(saved), '/me');
   await heading('Me');
+  press('Data');
   press('Save a copy');
   const file = share.mock.calls[0]![0].files[0]!;
   expect(file.name).toMatch(/^levelup-\d{4}-\d{2}-\d{2}\.json$/);

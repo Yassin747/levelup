@@ -132,9 +132,9 @@ test('the second meal on the third day earns the streak bonus, for good', async 
   const storage = fakeStorage(saved, { items, days: [...before.map((date) => goal(date, true)), goal(today)] });
   open(storage);
   await heading('Home');
-  expect(screen.getByText('2 days in a row')).toBeTruthy();
-  follow('Log a meal');
-  follow('Add food to dinner');
+  expect(screen.getByLabelText('2 days in a row')).toBeTruthy();
+  press('Meal');
+  follow('Dinner');
   press('Quick add');
   type('Name', 'Soup');
   type('Calories', '300');
@@ -143,7 +143,7 @@ test('the second meal on the third day earns the streak bonus, for good', async 
   expect(storage.putItems.mock.calls[0]![2]).toEqual([{ date: today, days: 3, xp: 10 }]);
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('+12 XP'));
   follow('Home');
-  expect(screen.getByText('3 days in a row')).toBeTruthy();
+  expect(screen.getByLabelText('3 days in a row')).toBeTruthy();
   expect(levelText()).toContain('2 of 200 XP');
   follow('Diary');
   press(/^Soup/);

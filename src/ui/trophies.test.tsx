@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { localDate } from '../logic/dates';
 import { logged } from '../logic/testFood';
@@ -33,12 +33,17 @@ test('trophies earned before the update arrive together', async () => {
   expect(popup.getByText('Setup Complete')).toBeTruthy();
 });
 
-test('the trophy screen shows progress, and keeps hidden trophies secret', async () => {
+test('tapping a trophy shows its progress, and hidden trophies stay secret', async () => {
   open(fakeStorage(saved, { unlocks: had }), '/trophies');
   await heading('Trophies');
-  const row = (name: string) => screen.getByText(name).closest('li')!.textContent;
-  expect(row('Setup Complete')).toMatch(/Unlocked today/);
-  expect(row('Unbroken')).toContain('0 of 180');
-  expect(screen.queryByText('Midnight Snack')).toBeNull();
-  expect(screen.getAllByText('???').length).toBeGreaterThan(2);
+  const details = () => screen.getByRole('region', { name: 'Selected trophy' }).textContent;
+  press('Setup Complete, unlocked');
+  expect(details()).toMatch(/Unlocked today/);
+  press('Unbroken');
+  expect(details()).toContain('0 of 180');
+  expect(screen.queryByRole('button', { name: 'Midnight Snack' })).toBeNull();
+  const hidden = screen.getAllByRole('button', { name: 'Hidden trophy' });
+  expect(hidden.length).toBe(6);
+  fireEvent.click(hidden[0]!);
+  expect(details()).toContain('???');
 });

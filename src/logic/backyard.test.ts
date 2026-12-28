@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import art from '../config/backyardArt.json';
 import { yardItems } from '../config/backyard';
 import { trophies } from '../config/trophies';
-import { bodyOf, hasUnlock, itemForTrophy, lookOf, namesForLevels } from './backyard';
+import { bodyOf, hasUnlock, itemForTrophy, lookOf, namesForLevels, nextUnlock } from './backyard';
 import { addDays } from './dates';
 
 const TODAY = '2026-06-01';
@@ -57,4 +57,11 @@ test('an outfit that is still locked is not worn', () => {
   expect(lookOf({ sex: 'male', look }, 1)).toEqual({ ...look, outfit: 0 });
   expect(lookOf({ sex: 'male', look }, 50)).toEqual(look);
   expect(lookOf({ sex: 'female' }, 1).long).toBe(true);
+});
+
+test('the next unlock is the closest level that brings something', () => {
+  expect(nextUnlock(1)).toEqual({ name: 'Wildflowers', level: 2, item: 'flowers' });
+  expect(nextUnlock(4)).toEqual({ name: 'Red vest', level: 5, outfit: 2 });
+  expect(nextUnlock(8)).toMatchObject({ level: 10, item: 'dog' });
+  expect(nextUnlock(12)).toBeNull();
 });

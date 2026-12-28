@@ -69,6 +69,7 @@ test('weighing in updates the weight and the goal, and starts from the first wei
   expect(storage.putWeighIns.mock.calls[0]![0]).toEqual([{ date: saved.createdOn, kg: 82 }, { date: today, kg: 92 }]);
   follow('Me');
   await heading('Me');
+  press('Progress');
   expect(section('Weight').getByText(/10 kg more than/)).toBeTruthy();
 });
 
