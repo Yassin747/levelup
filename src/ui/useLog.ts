@@ -4,7 +4,7 @@ import type { Trophy } from '../config/trophies';
 import type { Storage } from '../data/storage';
 import { earnedBonuses, xpFrom } from '../logic/game';
 import { newTrophies, statsFrom } from '../logic/trophies';
-import type { Amount, Day, Food, FoodLog, MealItem, MealSlot } from '../logic/types';
+import type { Amount, Day, Food, FoodLog, MealItem, MealSlot, WeighIn, Workout } from '../logic/types';
 
 export interface Log extends FoodLog {
   xp: number;
@@ -17,6 +17,10 @@ export interface Log extends FoodLog {
   removeItem(item: MealItem): Promise<void>;
   /** Settles a day, so its result counts. Later changes to the day still update the result. */
   finishDay(date: string): Promise<void>;
+  saveWorkout(workout: Workout): Promise<void>;
+  removeWorkout(id: string): Promise<void>;
+  saveWeighIns(weighIns: WeighIn[]): Promise<void>;
+  removeWeighIn(date: string): Promise<void>;
   saveFood(food: Food): Promise<void>;
   removeFood(id: string): Promise<void>;
   /** A changed goal counts from today on. Earlier days keep the goal they had. */
@@ -111,6 +115,22 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
         const day = { ...dayFor(date), finished: true };
         await storage.putDay(day);
         setLog((current) => ({ ...current, days: replaceBy(current.days, [day], (entry) => entry.date) }));
+      },
+      async saveWorkout(workout) {
+        await storage.putWorkout(workout);
+        setLog((current) => ({ ...current, workouts: replaceBy(current.workouts, [workout], ({ id }) => id) }));
+      },
+      async removeWorkout(id) {
+        await storage.deleteWorkout(id);
+        setLog((current) => ({ ...current, workouts: current.workouts.filter((workout) => workout.id !== id) }));
+      },
+      async saveWeighIns(weighIns) {
+        await storage.putWeighIns(weighIns);
+        setLog((current) => ({ ...current, weighIns: replaceBy(current.weighIns, weighIns, ({ date }) => date) }));
+      },
+      async removeWeighIn(date) {
+        await storage.deleteWeighIn(date);
+        setLog((current) => ({ ...current, weighIns: current.weighIns.filter((entry) => entry.date !== date) }));
       },
       async saveFood(food) {
         await storage.putFood(food);

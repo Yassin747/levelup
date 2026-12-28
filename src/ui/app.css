@@ -389,7 +389,9 @@ a.button {
   justify-content: space-between;
 }
 
-.meal-actions a {
+.meal-actions a,
+.meal-actions button,
+.text-link {
   display: flex;
   align-items: center;
   min-height: 48px;
@@ -398,7 +400,17 @@ a.button {
   text-decoration: none;
 }
 
-.meal-actions a + a {
+
+.meal-actions button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+.meal-actions a + a,
+.meal-actions button + button {
   color: var(--color-text-muted);
 }
 
@@ -640,4 +652,40 @@ h3 {
 
 .toast-area {
   z-index: 2;
+}
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 20px repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+
+.set-row input {
+  color: var(--color-text);
+}
+
+.weight-line {
+  display: block;
+  width: 100%;
+  background: var(--color-field);
+  border: 3px solid var(--color-outline);
+}
+
+.weight-line polyline {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 3;
+}
+
+.weight-line rect {
+  fill: var(--color-gold);
 }

@@ -72,3 +72,25 @@ test('meals, protein, variety and restaurants are counted', () => {
     meals: 4, proteinMeals: 4, fullPlates: 1, differentFoods: 7, chains: 1, barcodes: 1, ownFoods: 1, loggedDays: 1,
   });
 });
+
+const workout = (date: string, kg = 0, name = 'Bench press') => ({
+  id: `${date} ${name} ${kg}`, date, name: 'Gym', addedAt: at(date), exercises: [{ name, sets: [{ kg, reps: 5 }] }],
+});
+
+test('gym weeks run from Sunday to Saturday, and need two different days', () => {
+  // 2026-03-08 is a Sunday.
+  const weeks = [0, 7, 14, 21].flatMap((offset) => [addDays('2026-03-08', offset), addDays('2026-03-14', offset)]);
+  expect(statsFrom(log({ workouts: weeks.map((date) => workout(date)) }))).toMatchObject({
+    workoutDays: 8, gymWeeks: 4, hardWeeks: 0,
+  });
+  expect(statsFrom(log({ workouts: [workout('2026-03-14'), workout('2026-03-15')] })).gymWeeks).toBe(0);
+  expect(statsFrom(log({ workouts: [workout('2026-03-10'), workout('2026-03-10', 5)] })).gymWeeks).toBe(0);
+});
+
+test('a new best beats an earlier day on the same exercise', () => {
+  const bests = (...workouts: ReturnType<typeof workout>[]) => statsFrom(log({ workouts })).newBests;
+  expect(bests(workout('2026-03-10', 60))).toBe(0);
+  expect(bests(workout('2026-03-12', 65, 'bench press '), workout('2026-03-10', 60))).toBe(1);
+  expect(bests(workout('2026-03-10', 60), workout('2026-03-12', 60))).toBe(0);
+  expect(bests(workout('2026-03-10', 60), workout('2026-03-12', 90, 'Squat'))).toBe(0);
+});

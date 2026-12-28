@@ -1,4 +1,4 @@
-import { dayBands, mealsForLoggedDay, streakBonuses, xpPerLevelStep } from '../config/rules';
+import { dayBands, mealsForLoggedDay, streakBonuses, workoutDayXp, xpPerLevelStep } from '../config/rules';
 import { trophies, trophyXp } from '../config/trophies';
 import { addDays } from './dates';
 import { mealsXp, totalsFor } from './meals';
@@ -108,14 +108,15 @@ export function earnedBonuses(items: readonly MealItem[], had: readonly StreakBo
   );
 }
 
-export function xpFrom({ items, days, bonuses, unlocks }: Pick<FoodLog, 'items' | 'days' | 'bonuses' | 'unlocks'>): number {
+export function xpFrom({ items, days, bonuses, unlocks, workouts }: FoodLog): number {
   const eaten = byDate(items);
   const results = days
     .filter((day) => day.finished)
     .reduce((sum, day) => sum + dayResult(eaten.get(day.date) ?? [], day.goalKcal).xp, 0);
   const had = new Set(unlocks.map(({ id }) => id));
   const fromTrophies = trophies.filter(({ id }) => had.has(id)).reduce((sum, { tier }) => sum + trophyXp[tier], 0);
-  return mealsXp(items) + results + fromTrophies + bonuses.reduce((sum, bonus) => sum + bonus.xp, 0);
+  const fromWorkouts = new Set(workouts.map(({ date }) => date)).size * workoutDayXp;
+  return mealsXp(items) + results + fromTrophies + fromWorkouts + bonuses.reduce((sum, bonus) => sum + bonus.xp, 0);
 }
 
 /** Past days with food whose result the player hasn't seen yet, oldest first. */

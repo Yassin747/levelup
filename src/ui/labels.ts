@@ -69,3 +69,7 @@ export function formatDay(date: string, today: string): string {
     ...(date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }),
   });
 }
+
+/** The same day in the middle of a sentence. */
+export const formatDayInText = (date: string, today: string) =>
+  formatDay(date, today).replace(/^(Today|Yesterday)$/, (word) => word.toLowerCase());

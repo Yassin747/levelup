@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import type { ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import { emptyLog } from '../logic/types';
-import type { Day, Food, FoodLog, MealItem, Profile, StreakBonus, Unlock } from '../logic/types';
+import type { Day, Food, FoodLog, MealItem, Profile, StreakBonus, Unlock, WeighIn, Workout } from '../logic/types';
 import { App } from './App';
 
 /** Helpers for tests that use the whole app. */
@@ -30,6 +30,10 @@ export function fakeStorage(profile: Profile | null, log: Partial<FoodLog> = {})
     putDay: vi.fn(async (_: Day) => {}),
     putFood: vi.fn(async (_: Food) => {}),
     putUnlocks: vi.fn(async (_: readonly Unlock[]) => {}),
+    putWorkout: vi.fn(async (_: Workout) => {}),
+    deleteWorkout: vi.fn(async (_: string) => {}),
+    putWeighIns: vi.fn(async (_: readonly WeighIn[]) => {}),
+    deleteWeighIn: vi.fn(async (_: string) => {}),
     deleteFood: vi.fn(async (_: string) => {}),
   } satisfies Storage;
 }

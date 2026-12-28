@@ -96,6 +96,28 @@ export interface Unlock {
   date: string;
 }
 
+export interface Exercise {
+  name: string;
+  /** Zero kg means body weight. */
+  sets: { kg: number; reps: number }[];
+}
+
+export interface Workout {
+  id: string;
+  date: string;
+  name: string;
+  exercises: Exercise[];
+  /** Milliseconds since 1970, only for ordering. */
+  addedAt: number;
+}
+
+/** At most one a day. */
+export interface WeighIn {
+  date: string;
+  kg: number;
+}
+
+/** Everything the player has logged. */
 export interface FoodLog {
   items: MealItem[];
   days: Day[];
@@ -103,6 +125,16 @@ export interface FoodLog {
   foods: Food[];
   bonuses: StreakBonus[];
   unlocks: Unlock[];
+  workouts: Workout[];
+  weighIns: WeighIn[];
 }
 
-export const emptyLog: FoodLog = { items: [], days: [], foods: [], bonuses: [], unlocks: [] };
+export const emptyLog: FoodLog = {
+  items: [],
+  days: [],
+  foods: [],
+  bonuses: [],
+  unlocks: [],
+  workouts: [],
+  weighIns: [],
+};

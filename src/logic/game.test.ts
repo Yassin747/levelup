@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { addDays } from './dates';
 import { bandKcal, dayResult, earnedBonuses, levelFor, streaksOf, unfinishedDays, xpFrom } from './game';
 import { logged, rice } from './testFood';
-import type { MealItem, StreakBonus } from './types';
+import { emptyLog, type MealItem, type StreakBonus } from './types';
 
 const START = '2026-03-10';
 /** Two meals with these calories in total. */
@@ -95,14 +95,20 @@ test('XP counts meals, finished days and bonuses, but not unfinished days', () =
   const items = dayOf(2000);
   const bonuses: StreakBonus[] = [{ date: START, days: 3, xp: 10 }];
   const day = { date: START, goalKcal: 2000 };
-  expect(xpFrom({ items, days: [day], bonuses: [], unlocks: [] })).toBe(4);
-  expect(xpFrom({ items, days: [{ ...day, finished: true }], bonuses, unlocks: [] })).toBe(4 + 40 + 10);
-  expect(xpFrom({ items, days: [], bonuses: [], unlocks: [{ id: 'first_bite', date: START }] })).toBe(4 + 25);
-  expect(xpFrom({ items: [], days: [{ ...day, finished: true }], bonuses: [], unlocks: [] })).toBe(0);
+  expect(xpFrom({ ...emptyLog, items, days: [day], bonuses: [], unlocks: [] })).toBe(4);
+  expect(xpFrom({ ...emptyLog, items, days: [{ ...day, finished: true }], bonuses, unlocks: [] })).toBe(4 + 40 + 10);
+  expect(xpFrom({ ...emptyLog, items, days: [], bonuses: [], unlocks: [{ id: 'first_bite', date: START }] })).toBe(4 + 25);
+  expect(xpFrom({ ...emptyLog, items: [], days: [{ ...day, finished: true }], bonuses: [], unlocks: [] })).toBe(0);
 });
 
 test('past days with food wait for their result, oldest first', () => {
   const items = [...daysFrom(START, 3), ...daysFrom('2026-03-08', 1)];
   const days = [{ date: START, goalKcal: 2000, finished: true }, { date: '2026-03-08', goalKcal: 2000 }];
   expect(unfinishedDays({ items, days }, '2026-03-12')).toEqual(['2026-03-08', '2026-03-11']);
+});
+
+test('a day with a workout earns 20 XP, however many workouts it has', () => {
+  const workout = (date: string, id: string) => ({ id, date, name: 'Push', exercises: [], addedAt: 1 });
+  const workouts = [workout(START, 'a'), workout(START, 'b'), workout('2026-03-11', 'c')];
+  expect(xpFrom({ ...emptyLog, workouts })).toBe(40);
 });
