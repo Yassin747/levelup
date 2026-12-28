@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { builtInFoods } from '../config/foods';
 import type { Storage } from '../data/storage';
-import { totalXp } from '../logic/meals';
+import { earnedBonuses, xpFrom } from '../logic/game';
 import type { Amount, Day, Food, FoodLog, MealItem, MealSlot } from '../logic/types';
 
 export interface Log extends FoodLog {
@@ -9,9 +9,12 @@ export interface Log extends FoodLog {
   /** Everything that can be searched, the player's own foods first. */
   allFoods: readonly Food[];
   goalFor(date: string): number;
+  isFinished(date: string): boolean;
   addFoods(date: string, slot: MealSlot, foods: readonly (Amount & { food: Food })[]): Promise<void>;
   changeAmount(item: MealItem, amount: Amount): Promise<void>;
   removeItem(item: MealItem): Promise<void>;
+  /** Settles a day, so its result counts. Later changes to the day still update the result. */
+  finishDay(date: string): Promise<void>;
   saveFood(food: Food): Promise<void>;
   removeFood(id: string): Promise<void>;
   /** A changed goal counts from today on. Earlier days keep the goal they had. */
@@ -36,19 +39,27 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
   );
 
   return useMemo(() => {
+    const dayFor = (date: string): Day => ({
+      ...log.days.find((day) => day.date === date),
+      date,
+      goalKcal: goalFor(date),
+    });
     async function putItems(items: MealItem[], day: Day) {
-      await storage.putItems(items, day);
+      const bonuses = earnedBonuses(replaceBy(log.items, items, (item) => item.id), log.bonuses);
+      await storage.putItems(items, day, bonuses);
       setLog((current) => ({
         ...current,
         items: replaceBy(current.items, items, (item) => item.id),
         days: replaceBy(current.days, [day], (entry) => entry.date),
+        bonuses: [...current.bonuses, ...bonuses],
       }));
     }
     return {
       ...log,
-      xp: totalXp(log.items),
+      xp: xpFrom(log),
       allFoods: [...log.foods, ...builtInFoods],
       goalFor,
+      isFinished: (date) => dayFor(date).finished === true,
       addFoods(date, slot, foods) {
         const now = Date.now();
         const items = foods.map(({ food, count, portion }, index) => ({
@@ -60,13 +71,18 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
           portion,
           addedAt: now + index,
         }));
-        return putItems(items, { date, goalKcal: goalFor(date) });
+        return putItems(items, dayFor(date));
       },
       changeAmount: (item, { count, portion }) =>
-        putItems([{ ...item, count, portion }], { date: item.date, goalKcal: goalFor(item.date) }),
+        putItems([{ ...item, count, portion }], dayFor(item.date)),
       async removeItem({ id }) {
         await storage.deleteItem(id);
         setLog((current) => ({ ...current, items: current.items.filter((item) => item.id !== id) }));
+      },
+      async finishDay(date) {
+        const day = { ...dayFor(date), finished: true };
+        await storage.putDay(day);
+        setLog((current) => ({ ...current, days: replaceBy(current.days, [day], (entry) => entry.date) }));
       },
       async saveFood(food) {
         await storage.putFood(food);

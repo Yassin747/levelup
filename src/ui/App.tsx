@@ -4,6 +4,7 @@ import { openFoodFacts, type ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
 import { isDate } from '../logic/dates';
+import { levelFor, unfinishedDays } from '../logic/game';
 import { type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
 import { AddFoodScreen } from './AddFoodScreen';
 import { AmountForm } from './AmountForm';
@@ -14,6 +15,7 @@ import { MeScreen } from './MeScreen';
 import { MyFoodsScreen } from './MyFoodsScreen';
 import { PixelIcon } from './PixelIcon';
 import { ProfileForm } from './ProfileForm';
+import { ResultScreen } from './ResultScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
 import { type Log, useLog } from './useLog';
@@ -21,7 +23,7 @@ import { useToday } from './useToday';
 
 type LoadState = 'loading' | 'ready' | 'failed';
 
-const emptyLog: FoodLog = { items: [], days: [], foods: [] };
+const emptyLog: FoodLog = { items: [], days: [], foods: [], bonuses: [] };
 
 interface AppProps {
   storage: Storage;
@@ -93,6 +95,9 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
   const today = useToday();
   const log = useLog(storage, foodLog, goalOf(profile));
 
+  // The next day's result takes the place of Home until the player has seen it.
+  const [waiting] = unfinishedDays(log, today);
+
   async function saveProfile(next: Profile) {
     await onSaveProfile(next);
     await log.setGoalFrom(today, goalOf(next));
@@ -101,20 +106,26 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
   return (
     <div className="app">
       <Routes>
+        {waiting && (
+          <Route element={<FullScreen key={waiting} />}>
+            <Route path="/" element={<DayResult log={log} date={waiting} today={today} />} />
+          </Route>
+        )}
         <Route element={<Tabs />}>
-          <Route path="/" element={<HomeScreen log={log} today={today} />} />
+          {!waiting && <Route path="/" element={<HomeScreen log={log} today={today} />} />}
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route
             path="/trophies"
             element={<ComingNext name="Trophies" text="The trophies you earn will be on display here." />}
           />
-          <Route path="/me" element={<MeScreen profile={profile} onSave={saveProfile} />} />
+          <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} onSave={saveProfile} />} />
         </Route>
         <Route element={<FullScreen />}>
           <Route path="/add/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="add" />} />
           <Route path="/copy/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="copy" />} />
           <Route path="/item/:id" element={<ItemRoute log={log} today={today} />} />
+          <Route path="/result/:date" element={<ResultRoute log={log} today={today} />} />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -168,6 +179,25 @@ function PastDay({ log, today }: RouteProps) {
   const { date } = useParams();
   if (!isLoggable(date, today) || date === today) return <Navigate to="/diary" replace />;
   return <DiaryScreen log={log} date={date} today={today} />;
+}
+
+function ResultRoute({ log, today }: RouteProps) {
+  const { date } = useParams();
+  if (!isLoggable(date, today) || !log.items.some((item) => item.date === date)) return <Navigate to="/diary" replace />;
+  return <DayResult log={log} date={date} today={today} />;
+}
+
+function DayResult({ log, date, today }: RouteProps & { date: string }) {
+  const navigate = useNavigate();
+  return (
+    <ResultScreen
+      log={log}
+      date={date}
+      today={today}
+      diaryPath={dayPath(date, today)}
+      onDone={() => navigate('/', { replace: true })}
+    />
+  );
 }
 
 interface MealRouteProps extends RouteProps {
@@ -249,17 +279,26 @@ const TOAST_MS = 2500;
 function XpToast({ xp }: { xp: number }) {
   const before = useRef(xp);
   const [gained, setGained] = useState(0);
+  const [newLevel, setNewLevel] = useState<number | null>(null);
   useEffect(() => {
     const difference = xp - before.current;
+    const { level } = levelFor(xp);
+    const levelledUp = level > levelFor(before.current).level;
     before.current = xp;
     if (difference <= 0) return;
     setGained(difference);
+    setNewLevel(levelledUp ? level : null);
     const timer = setTimeout(() => setGained(0), TOAST_MS);
     return () => clearTimeout(timer);
   }, [xp]);
   return (
     <div role="status" className="toast-area">
-      {gained > 0 && <p className="toast">+{gained} XP</p>}
+      {gained > 0 && (
+        <div className="toast">
+          {newLevel !== null && <p className="toast-level">Level {newLevel}!</p>}
+          <p>+{gained} XP</p>
+        </div>
+      )}
     </div>
   );
 }

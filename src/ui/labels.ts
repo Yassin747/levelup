@@ -1,4 +1,5 @@
 import { addDays } from '../logic/dates';
+import { type Band, bandKcal } from '../logic/game';
 import type { Activity, Amount, Food, GoalType, MealSlot, Sex } from '../logic/types';
 
 export const sexLabels: Record<Sex, string> = { female: 'Female', male: 'Male' };
@@ -27,6 +28,24 @@ export const slotLabels: Record<MealSlot, string> = {
 };
 
 export const formatKcal = (kcal: number) => `${formatNumber(Math.round(kcal))} kcal`;
+export const bandLabels: Record<Band, string> = {
+  full: 'On target!',
+  near: 'So close!',
+  under: 'Under your range',
+  over: 'Over your range',
+  incomplete: 'Not enough logged',
+};
+
+/** The calories that earn the full result. */
+export function formatRange(goalKcal: number): string {
+  const { from, to } = bandKcal(goalKcal).full;
+  return `${formatNumber(from)} to ${formatKcal(to)}`;
+}
+
+export const formatXp = (xp: number) => (xp > 0 ? `+${formatNumber(xp)} XP` : '0 XP');
+
+export const formatStreak = (days: number) => (days === 1 ? '1 day' : `${formatNumber(days)} days in a row`);
+
 export const formatGrams = (grams: number) => `${formatNumber(Math.round(grams))} g`;
 
 export function formatAmount({ count, portion }: Amount, unit: Food['unit']): string {

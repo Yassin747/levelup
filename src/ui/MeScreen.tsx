@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { calculateTarget } from '../logic/calorie';
+import { levelFor, streaksOf } from '../logic/game';
 import type { Profile } from '../logic/types';
-import { activityLabels, formatNumber, goalLabels, sexLabels } from './labels';
+import { activityLabels, formatNumber, formatStreak, goalLabels, sexLabels } from './labels';
 import { ProfileForm } from './ProfileForm';
+import type { Log } from './useLog';
 
 interface Props {
   profile: Profile;
+  log: Log;
+  today: string;
   onSave: (profile: Profile) => Promise<void>;
 }
 
-export function MeScreen({ profile, onSave }: Props) {
+export function MeScreen({ profile, log, today, onSave }: Props) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -33,6 +37,13 @@ export function MeScreen({ profile, onSave }: Props) {
     profile.goalType === 'maintain'
       ? goalLabels.maintain
       : `${goalLabels[profile.goalType]} ${profile.weeklyRateKg} kg a week`;
+  const streaks = streaksOf(log.items, today);
+  const progress = [
+    ['Level', formatNumber(levelFor(log.xp).level)],
+    ['Total XP', formatNumber(log.xp)],
+    ['Current streak', formatStreak(streaks.current)],
+    ['Best streak', formatStreak(streaks.best)],
+  ];
   const details = [
     ['Weight', `${profile.weightKg} kg`],
     ['Height', `${profile.heightCm} cm`],
@@ -52,14 +63,8 @@ export function MeScreen({ profile, onSave }: Props) {
           <p>Your own number. The calculator suggests {formatNumber(target.calculatedKcal)} kcal.</p>
         )}
       </section>
-      <dl className="panel details">
-        {details.map(([name, value]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Details rows={progress} />
+      <Details rows={details} />
       <button type="button" className="button" onClick={() => setEditing(true)}>
         Edit details
       </button>
@@ -82,5 +87,18 @@ export function MeScreen({ profile, onSave }: Props) {
         . They send only the words or barcode you look up.
       </p>
     </>
+  );
+}
+
+function Details({ rows }: { rows: string[][] }) {
+  return (
+    <dl className="panel details">
+      {rows.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

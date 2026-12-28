@@ -29,6 +29,26 @@ export const profileLimits = {
 /** XP for logging meals. The first food in a meal earns it; more foods in the same meal don't. */
 export const mealXp = { logged: 2, proteinBonus: 2, proteinBonusFromG: 25 } as const;
 
+/** A day needs this many meals logged before it earns a result or counts for a streak. */
+export const mealsForLoggedDay = 2;
+
+/** The end of day result, in whole percent of the calorie goal. Both ends of a range count. */
+export const dayBands = {
+  full: { fromPercent: 90, toPercent: 105, xp: 40 },
+  near: { fromPercent: 80, toPercent: 115, xp: 32 },
+} as const;
+
+/** Bonus XP when a streak reaches this many days. Each new streak can earn them again. */
+export const streakBonuses = [
+  { days: 3, xp: 10 },
+  { days: 7, xp: 25 },
+  { days: 14, xp: 50 },
+  { days: 30, xp: 100 },
+] as const;
+
+/** Going from level n to the next takes n times this. */
+export const xpPerLevelStep = 100;
+
 /** Limits that catch typing mistakes, not eating habits. */
 export const foodLimits = {
   kcal: { min: 0, max: 10000 },

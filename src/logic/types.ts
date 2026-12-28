@@ -78,6 +78,16 @@ export interface MealItem extends Amount {
 export interface Day {
   date: string;
   goalKcal: number;
+  /** Set once the player has seen the day's result. Its XP counts from then on. */
+  finished?: boolean;
+}
+
+/** Earned when a streak reaches a set number of days. Kept for good, whatever changes later. */
+export interface StreakBonus {
+  /** The day the streak got there. */
+  date: string;
+  days: number;
+  xp: number;
 }
 
 export interface FoodLog {
@@ -85,4 +95,5 @@ export interface FoodLog {
   days: Day[];
   /** The foods the player saved. */
   foods: Food[];
+  bonuses: StreakBonus[];
 }

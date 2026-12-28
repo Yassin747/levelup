@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import type { ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
-import type { Day, Food, FoodLog, MealItem, Profile } from '../logic/types';
+import type { Day, Food, FoodLog, MealItem, Profile, StreakBonus } from '../logic/types';
 import { App } from './App';
 
 /** Helpers for tests that use the whole app. */
@@ -23,8 +23,8 @@ export function fakeStorage(profile: Profile | null, log: Partial<FoodLog> = {})
   return {
     loadProfile: vi.fn(async () => profile),
     saveProfile: vi.fn(async (_: Profile) => {}),
-    loadLog: vi.fn(async (): Promise<FoodLog> => ({ items: [], days: [], foods: [], ...log })),
-    putItems: vi.fn(async (_items: readonly MealItem[], _day: Day) => {}),
+    loadLog: vi.fn(async (): Promise<FoodLog> => ({ items: [], days: [], foods: [], bonuses: [], ...log })),
+    putItems: vi.fn(async (_items: readonly MealItem[], _day: Day, _bonuses: readonly StreakBonus[]) => {}),
     deleteItem: vi.fn(async (_: string) => {}),
     putDay: vi.fn(async (_: Day) => {}),
     putFood: vi.fn(async (_: Food) => {}),

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { mealsFrom, mealXpFor, nutrientsFor, totalsFor, totalXp } from './meals';
+import { mealsFrom, mealsXp, mealXpFor, nutrientsFor, totalsFor } from './meals';
 import { logged, rice, withProtein } from './testFood';
 import { mealSlots } from './types';
 
@@ -32,8 +32,8 @@ test('the protein bonus starts at exactly 25 g for the whole meal', () => {
 
 test('XP adds up over meals and days, with at most four meals a day', () => {
   const day = mealSlots.flatMap((slot) => [logged({ slot }), logged({ slot })]);
-  expect(totalXp(day)).toBe(8);
-  expect(totalXp([...day, logged({ date: '2026-03-09' })])).toBe(10);
+  expect(mealsXp(day)).toBe(8);
+  expect(mealsXp([...day, logged({ date: '2026-03-09' })])).toBe(10);
 });
 
 test('meals come newest day first, in the order of the day', () => {
