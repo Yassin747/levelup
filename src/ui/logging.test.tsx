@@ -84,7 +84,7 @@ test('a failed save says so and logs nothing', async () => {
   press(/Back/);
   await heading('Diary');
   expect(screen.queryByText('My biscuits')).toBeNull();
-  expect(screen.queryByText(/XP/)).toBeNull();
+  expect(screen.queryByText(/\+\d+ XP/)).toBeNull();
 });
 
 test('a new food is saved, then logged', async () => {
@@ -155,7 +155,7 @@ test('changing and removing a logged food', async () => {
   await heading('Diary');
   expect(storage.deleteItem).toHaveBeenCalledWith(item.id);
   expect(dayTotal()).toContain('0 of');
-  expect(screen.queryByText(/XP/)).toBeNull();
+  expect(screen.queryByText(/\+\d+ XP/)).toBeNull();
 });
 
 test('a missed day can be filled in, and the future can’t be opened', async () => {

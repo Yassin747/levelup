@@ -13,12 +13,14 @@ export const colors = {
   field: '#18241d',
   error: '#ff9d8a',
   good: '#7ccf6a',
+  flame: '#ff8f3a',
   near: '#8f8446',
 } as const;
 
 export const fonts = {
   heading: "'Jersey 10', ui-monospace, monospace",
-  body: "-apple-system, 'Segoe UI', Roboto, sans-serif",
+  /** The same pixel font, so nothing jumps to another style. Arabic falls back to the phone's own. */
+  body: "'Jersey 10', -apple-system, 'Segoe UI', Roboto, sans-serif",
 } as const;
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);

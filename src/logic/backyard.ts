@@ -58,3 +58,20 @@ export function lookOf({ sex, look }: Pick<Profile, 'sex' | 'look'>, level: numb
   const chosen = look ?? { skin: 1, hair: 0, long: sex === 'female', outfit: 0 };
   return { ...chosen, outfit: level >= (outfits[chosen.outfit]?.level ?? Infinity) ? chosen.outfit : 0 };
 }
+
+export interface NextUnlock {
+  name: string;
+  level: number;
+  /** Either a thing for the backyard or an outfit. */
+  item?: YardItem['id'];
+  outfit?: number;
+}
+
+/** The closest level ahead that brings something, and what it brings. Null when all of it is unlocked. */
+export function nextUnlock(level: number): NextUnlock | null {
+  const ahead: NextUnlock[] = [
+    ...yardItems.flatMap(({ id, name, needs }) => ('level' in needs ? [{ name, level: needs.level, item: id }] : [])),
+    ...outfits.map((outfit, index) => ({ name: outfit.name, level: outfit.level, outfit: index })),
+  ];
+  return ahead.filter((entry) => entry.level > level).sort((a, b) => a.level - b.level)[0] ?? null;
+}

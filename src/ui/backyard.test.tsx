@@ -19,6 +19,17 @@ test('a trophy puts its item in the backyard', async () => {
   expect(screen.getByRole('img', { name: 'You in your backyard, with dumbbells.' })).toBeTruthy();
 });
 
+test('the top bar previews what the next level brings, on every tab', async () => {
+  open(fakeStorage(saved));
+  await heading('Home');
+  for (const tab of ['Diary', 'Trophies', 'Me', 'Home']) {
+    follow(tab);
+    await heading(tab);
+    expect(screen.getByRole('link', { name: 'Next unlock: Wildflowers at level 2' })).toBeTruthy();
+    expect(screen.getByLabelText('0 days in a row')).toBeTruthy();
+  }
+});
+
 test('the look can be changed, survives editing details, and locked outfits stay locked', async () => {
   const storage = fakeStorage(saved);
   open(storage);
@@ -27,7 +38,9 @@ test('the look can be changed, survives editing details, and locked outfits stay
   await heading('Your backyard');
   fireEvent.click(screen.getByLabelText('Long'));
   await vi.waitFor(() => expect(storage.saveProfile.mock.calls[0]![0].look).toMatchObject({ long: true, outfit: 0 }));
+  press('Outfits');
   expect((screen.getByLabelText(/Green kit/) as HTMLInputElement).disabled).toBe(true);
+  press('Unlocks');
   expect(screen.getByText('Wildflowers').closest('li')!.textContent).toContain('Reach level 2');
 
   press(/Back/);

@@ -22,6 +22,7 @@ import { RestoreFile } from './RestoreFile';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
 import { YardScreen } from './YardScreen';
+import { TopBar } from './TopBar';
 import { TrophiesScreen } from './TrophiesScreen';
 import { TrophyPopup } from './TrophyPopup';
 import { type Log, useLog } from './useLog';
@@ -163,7 +164,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
             <Route path="/" element={<DayResult log={log} date={waiting} today={today} />} />
           </Route>
         )}
-        <Route element={<Tabs />}>
+        <Route element={<Tabs log={log} today={today} />}>
           {!waiting && <Route path="/" element={<HomeScreen log={log} profile={profile} today={today} />} />}
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
@@ -203,7 +204,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
   );
 }
 
-function Tabs() {
+function Tabs({ log, today }: RouteProps) {
   const screen = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -211,6 +212,7 @@ function Tabs() {
   }, [pathname]);
   return (
     <>
+      <TopBar log={log} today={today} />
       <main ref={screen} className="screen">
         <Outlet />
       </main>

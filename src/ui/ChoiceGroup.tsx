@@ -16,16 +16,18 @@ interface Props<T> {
   error?: string;
   /** Long choices read better one per line. */
   stacked?: boolean;
+  /** Two per line. */
+  grid?: boolean;
 }
 
 export function ChoiceGroup<T extends string | number>(props: Props<T>) {
-  const { legend, hint, choices, value, onChange, error, stacked } = props;
+  const { legend, hint, choices, value, onChange, error, stacked, grid } = props;
   const id = useId();
   return (
     <fieldset className="field" aria-describedby={error ? `${id}-error` : undefined}>
       <legend>{legend}</legend>
       {hint && <p className="hint">{hint}</p>}
-      <div className={stacked ? 'choices stacked' : 'choices'}>
+      <div className={`choices${stacked ? ' stacked' : ''}${grid ? ' in-grid' : ''}`}>
         {choices.map((choice) => (
           <label key={choice.value} className="choice">
             <input
