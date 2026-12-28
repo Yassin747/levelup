@@ -1,4 +1,5 @@
 import { type Tier, trophies } from '../config/trophies';
+import { itemForTrophy } from '../logic/backyard';
 import { statsFrom } from '../logic/trophies';
 import { Cup } from './Cup';
 import { formatDayInText, formatNumber } from './labels';
@@ -38,6 +39,7 @@ export function TrophiesScreen({ log, today }: { log: Log; today: string }) {
                     <div>
                       <h3>{secret ? '???' : title}</h3>
                       <p>{secret ? 'A hidden trophy.' : text}</p>
+                      {!secret && itemForTrophy(id) && <p className="hint">Backyard: {itemForTrophy(id)!.name}</p>}
                       {date && <p className="hint">Unlocked {formatDayInText(date, today)}</p>}
                       {!date && !secret && target > 1 && (
                         <>

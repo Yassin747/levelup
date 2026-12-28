@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, use
 import { openFoodFacts, type ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
+import { namesForLevels } from '../logic/backyard';
 import { isDate } from '../logic/dates';
 import { levelFor, unfinishedDays } from '../logic/game';
 import { emptyLog, type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
@@ -18,6 +19,7 @@ import { ProfileForm } from './ProfileForm';
 import { ResultScreen } from './ResultScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
+import { YardScreen } from './YardScreen';
 import { TrophiesScreen } from './TrophiesScreen';
 import { TrophyPopup } from './TrophyPopup';
 import { type Log, useLog } from './useLog';
@@ -100,7 +102,9 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
   // The next day's result takes the place of Home until the player has seen it.
   const [waiting] = unfinishedDays(log, today);
 
-  async function saveProfile(next: Profile) {
+  async function saveProfile(edited: Profile) {
+    // The details form knows nothing about the look.
+    const next = { ...profile, ...edited };
     await onSaveProfile(next);
     await log.setGoalFrom(today, goalOf(next));
     if (next.weightKg !== profile.weightKg) await saveWeighIn(today, next.weightKg);
@@ -133,7 +137,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
           </Route>
         )}
         <Route element={<Tabs />}>
-          {!waiting && <Route path="/" element={<HomeScreen log={log} today={today} />} />}
+          {!waiting && <Route path="/" element={<HomeScreen log={log} profile={profile} today={today} />} />}
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route path="/trophies" element={<TrophiesScreen log={log} today={today} />} />
@@ -148,6 +152,17 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
           <Route
             path="/weight/:date"
             element={<WeightRoute log={log} today={today} currentKg={profile.weightKg} onSave={weighIn} />}
+          />
+          <Route
+            path="/yard"
+            element={
+              <YardRoute
+                log={log}
+                profile={profile}
+                today={today}
+                onChange={(look) => onSaveProfile({ ...profile, look })}
+              />
+            }
           />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
         </Route>
@@ -355,6 +370,11 @@ function WeightRoute({ log, today, currentKg, onSave }: WeightRouteProps) {
   );
 }
 
+function YardRoute(props: Omit<Parameters<typeof YardScreen>[0], 'onBack'>) {
+  const navigate = useNavigate();
+  return <YardScreen {...props} onBack={() => navigate('/', { replace: true })} />;
+}
+
 function FoodsRoute({ log }: { log: Log }) {
   const navigate = useNavigate();
   return <MyFoodsScreen log={log} onBack={() => navigate('/me', { replace: true })} />;
@@ -367,14 +387,16 @@ function XpToast({ xp }: { xp: number }) {
   const before = useRef(xp);
   const [gained, setGained] = useState(0);
   const [newLevel, setNewLevel] = useState<number | null>(null);
+  const [newThings, setNewThings] = useState<string[]>([]);
   useEffect(() => {
     const difference = xp - before.current;
     const { level } = levelFor(xp);
-    const levelledUp = level > levelFor(before.current).level;
+    const oldLevel = levelFor(before.current).level;
     before.current = xp;
     if (difference <= 0) return;
     setGained(difference);
-    setNewLevel(levelledUp ? level : null);
+    setNewLevel(level > oldLevel ? level : null);
+    setNewThings(namesForLevels(oldLevel, level));
     const timer = setTimeout(() => setGained(0), TOAST_MS);
     return () => clearTimeout(timer);
   }, [xp]);
@@ -384,6 +406,7 @@ function XpToast({ xp }: { xp: number }) {
         <div className="toast">
           {newLevel !== null && <p className="toast-level">Level {newLevel}!</p>}
           <p>+{gained} XP</p>
+          {newThings.length > 0 && <p className="toast-new">New: {newThings.join(', ')}</p>}
         </div>
       )}
     </div>

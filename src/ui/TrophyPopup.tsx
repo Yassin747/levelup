@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { type Trophy, trophyXp } from '../config/trophies';
+import { itemForTrophy } from '../logic/backyard';
 import { Cup } from './Cup';
 
 interface Props {
@@ -22,6 +23,7 @@ export function TrophyPopup({ trophies, onClose }: Props) {
               <div>
                 <h3>{name}</h3>
                 <p>{text}</p>
+                {itemForTrophy(id) && <p>Adds to your backyard: {itemForTrophy(id)!.name}</p>}
                 <p className="xp">+{trophyXp[tier]} XP</p>
               </div>
             </li>

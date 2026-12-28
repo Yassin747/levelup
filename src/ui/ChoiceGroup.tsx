@@ -4,6 +4,7 @@ interface Choice<T> {
   value: T;
   name: string;
   detail?: string;
+  disabled?: boolean;
 }
 
 interface Props<T> {
@@ -30,6 +31,7 @@ export function ChoiceGroup<T extends string | number>(props: Props<T>) {
             <input
               type="radio"
               name={id}
+              disabled={choice.disabled}
               checked={value === choice.value}
               onChange={() => onChange(choice.value)}
             />

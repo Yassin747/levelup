@@ -19,6 +19,16 @@ export interface Profile {
   manualGoalKcal: number | null;
   /** Local date, YYYY-MM-DD. */
   createdOn: string;
+  /** How the character looks. Missing until the player changes it. */
+  look?: Look;
+}
+
+/** Each number is the place in the lists of config/backyard.ts. */
+export interface Look {
+  skin: number;
+  hair: number;
+  long: boolean;
+  outfit: number;
 }
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
