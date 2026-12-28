@@ -4,7 +4,7 @@ A calorie and habit tracker that plays like a game. It is a web app made to be a
 
 Status: phase 4. You can log meals from a built-in food list, your own foods, an online product search or a barcode. You can also log workouts and your weight. Meals, daily results, streaks and workouts earn XP and levels. There are 38 trophies to unlock, some of them hidden.
 
-Everything you enter is saved in the browser on your own device. Online search and barcodes send only the words or barcode to [Open Food Facts](https://world.openfoodfacts.org/) (ODbL).
+Everything you enter is saved in the browser on your own device. The Me tab can save a copy to a file and restore it. Online search and barcodes send only the words or barcode to [Open Food Facts](https://world.openfoodfacts.org/) (ODbL).
 
 ## Run it
 

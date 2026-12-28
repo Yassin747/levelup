@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import { openFoodFacts, type ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
+import type { Backup } from '../logic/backup';
 import { calculateTarget } from '../logic/calorie';
 import { namesForLevels } from '../logic/backyard';
-import { isDate } from '../logic/dates';
+import { isDate, localDate } from '../logic/dates';
 import { levelFor, unfinishedDays } from '../logic/game';
 import { emptyLog, type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
 import { AddFoodScreen } from './AddFoodScreen';
@@ -17,6 +18,7 @@ import { MyFoodsScreen } from './MyFoodsScreen';
 import { PixelIcon } from './PixelIcon';
 import { ProfileForm } from './ProfileForm';
 import { ResultScreen } from './ResultScreen';
+import { RestoreFile } from './RestoreFile';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
 import { YardScreen } from './YardScreen';
@@ -39,6 +41,9 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [foodLog, setFoodLog] = useState<FoodLog>(emptyLog);
 
+  // A restored copy starts the game over with other data.
+  const [restores, setRestores] = useState(0);
+
   const load = useCallback(() => {
     Promise.all([storage.loadProfile(), storage.loadLog()]).then(
       ([savedProfile, savedLog]) => {
@@ -54,6 +59,13 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
   async function save(next: Profile) {
     await storage.saveProfile(next);
     setProfile(next);
+  }
+
+  async function restore(backup: Backup) {
+    await storage.replaceAll(backup.profile, backup.log);
+    setFoodLog(backup.log);
+    setProfile(backup.profile);
+    setRestores((count) => count + 1);
   }
 
   if (loadState === 'loading') return null;
@@ -78,11 +90,25 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
           profile={null}
           onSave={save}
         />
+        <div className="backup">
+          <p>Used LevelUp before? Bring back a copy you saved.</p>
+          <RestoreFile today={localDate(new Date())} replaces={false} onRestore={restore} />
+        </div>
       </main>
     );
   }
 
-  return <Game storage={storage} products={products} profile={profile} foodLog={foodLog} onSaveProfile={save} />;
+  return (
+    <Game
+      key={restores}
+      storage={storage}
+      products={products}
+      profile={profile}
+      foodLog={foodLog}
+      onSaveProfile={save}
+      onRestore={restore}
+    />
+  );
 }
 
 interface GameProps {
@@ -91,11 +117,12 @@ interface GameProps {
   profile: Profile;
   foodLog: FoodLog;
   onSaveProfile: (profile: Profile) => Promise<void>;
+  onRestore: (backup: Backup) => Promise<void>;
 }
 
 const goalOf = (profile: Profile) => calculateTarget(profile, new Date().getFullYear()).goalKcal;
 
-function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps) {
+function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }: GameProps) {
   const today = useToday();
   const log = useLog(storage, foodLog, goalOf(profile), today);
 
@@ -141,7 +168,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route path="/trophies" element={<TrophiesScreen log={log} today={today} />} />
-          <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} onSave={saveProfile} />} />
+          <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} onSave={saveProfile} onRestore={onRestore} />} />
         </Route>
         <Route element={<FullScreen />}>
           <Route path="/add/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="add" />} />

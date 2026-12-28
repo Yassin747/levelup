@@ -772,3 +772,34 @@ h3 {
   max-width: 300px;
   font-size: 22px;
 }
+
+.backup {
+  margin-bottom: 16px;
+}
+
+main > .backup {
+  margin-top: 24px;
+}
+
+.restore input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.restore .button.quiet,
+.button.quiet.cancel {
+  display: grid;
+  place-items: center;
+  margin-top: 0;
+}
+
+.restore:focus-within .button {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+main > .backup .restore {
+  margin-top: 12px;
+}

@@ -84,6 +84,19 @@ export function createDexieStorage(name = 'levelup'): Storage {
     async putFood(food) {
       await db.foods.put(food);
     },
+    async replaceAll(profile, log) {
+      await db.transaction('rw', db.tables, async () => {
+        await Promise.all(db.tables.map((table) => table.clear()));
+        await db.profile.put(profile, PROFILE_KEY);
+        await db.items.bulkPut(log.items);
+        await db.days.bulkPut(log.days);
+        await db.foods.bulkPut(log.foods);
+        await db.bonuses.bulkPut(log.bonuses);
+        await db.unlocks.bulkPut(log.unlocks);
+        await db.workouts.bulkPut(log.workouts);
+        await db.weighIns.bulkPut(log.weighIns);
+      });
+    },
     async deleteFood(id) {
       await db.foods.delete(id);
     },

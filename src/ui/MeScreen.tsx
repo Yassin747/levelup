@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { type Backup, makeBackup } from '../logic/backup';
 import { calculateTarget } from '../logic/calorie';
 import { levelFor, streaksOf } from '../logic/game';
 import type { Profile } from '../logic/types';
 import { activityLabels, formatNumber, formatStreak, goalLabels, sexLabels } from './labels';
 import { ProfileForm } from './ProfileForm';
+import { RestoreFile } from './RestoreFile';
+import { shareFile } from './shareFile';
 import type { Log } from './useLog';
 import { WeightPanel } from './WeightPanel';
 
@@ -13,9 +16,10 @@ interface Props {
   log: Log;
   today: string;
   onSave: (profile: Profile) => Promise<void>;
+  onRestore: (backup: Backup) => Promise<void>;
 }
 
-export function MeScreen({ profile, log, today, onSave }: Props) {
+export function MeScreen({ profile, log, today, onSave, onRestore }: Props) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -73,6 +77,18 @@ export function MeScreen({ profile, log, today, onSave }: Props) {
       <Link to="/foods" className="button quiet">
         My foods
       </Link>
+      <section className="panel goal backup" aria-label="Your data">
+        <h2>Your data</h2>
+        <p>Everything is only on this phone. Save a copy now and then, for example to Files or iCloud Drive.</p>
+        <button
+          type="button"
+          className="button"
+          onClick={() => void shareFile(`levelup-${today}.json`, makeBackup(profile, log, today))}
+        >
+          Save a copy
+        </button>
+        <RestoreFile today={today} replaces onRestore={onRestore} />
+      </section>
       <p className="hint">
         Basic food values come from the US Department of Agriculture’s{' '}
         <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">
