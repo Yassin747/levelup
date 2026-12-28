@@ -20,3 +20,65 @@ export interface Profile {
   /** Local date, YYYY-MM-DD. */
   createdOn: string;
 }
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export const mealSlots: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+export interface Nutrients {
+  kcal: number;
+  /** Null when nobody entered it, so it isn't mistaken for zero. */
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+}
+
+/** A handy amount, such as "medium plate", in the food's own unit. */
+export interface Portion {
+  name: string;
+  qty: number;
+}
+
+export interface Food {
+  id: string;
+  name: string;
+  nameAr?: string;
+  /** Other spellings people search for. */
+  also?: string;
+  unit: 'g' | 'ml' | 'serving';
+  /** How much the nutrients below describe, in `unit`. */
+  baseQty: number;
+  nutrients: Nutrients;
+  portions: Portion[];
+  /** An estimate is worked out from a typical recipe. Quick foods were typed straight into a meal. */
+  source: 'usda' | 'estimate' | 'mine' | 'quick';
+}
+
+/** How much was eaten: a number of portions, or of the food's own unit when there is no portion. */
+export interface Amount {
+  count: number;
+  portion: Portion | null;
+}
+
+/** One logged food. It keeps its own copy of the food, so later corrections don't rewrite past days. */
+export interface MealItem extends Amount {
+  id: string;
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  slot: MealSlot;
+  food: Food;
+  /** Milliseconds since 1970, only for ordering. */
+  addedAt: number;
+}
+
+/** The goal that applied on a day with logged food. */
+export interface Day {
+  date: string;
+  goalKcal: number;
+}
+
+export interface FoodLog {
+  items: MealItem[];
+  days: Day[];
+  /** The foods the player saved. */
+  foods: Food[];
+}

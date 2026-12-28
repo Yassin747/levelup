@@ -1,42 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { afterEach, expect, test, vi } from 'vitest';
-import type { Storage } from '../data/storage';
-import type { Profile } from '../logic/types';
-import { App } from './App';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
+import { fakeStorage, heading, open, press, saved, type } from './testApp';
 
 afterEach(cleanup);
-
-const saved: Profile = {
-  sex: 'male',
-  birthYear: new Date().getFullYear() - 30,
-  heightCm: 178,
-  weightKg: 82,
-  activity: 'moderate',
-  goalType: 'maintain',
-  weeklyRateKg: 0.5,
-  manualGoalKcal: null,
-  createdOn: '2026-01-05',
-};
-
-function fakeStorage(profile: Profile | null) {
-  return {
-    loadProfile: vi.fn(async () => profile),
-    saveProfile: vi.fn(async (_: Profile) => {}),
-  } satisfies Storage;
-}
-
-const open = (storage: Storage, path = '/') =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App storage={storage} />
-    </MemoryRouter>,
-  );
-
-const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
-const type = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 test.each(['Diary', 'Trophies', 'Me', 'Home'])('the %s tab opens its screen', async (name) => {
   open(fakeStorage(saved), name === 'Home' ? '/me' : '/');
@@ -49,7 +15,7 @@ test.each(['Diary', 'Trophies', 'Me', 'Home'])('the %s tab opens its screen', as
 test('an unknown address falls back to Home', async () => {
   open(fakeStorage(saved), '/nope');
   await heading('Home');
-  expect(screen.getByText('2,770 kcal')).toBeTruthy();
+  expect(screen.getByText(/of 2,770 kcal/)).toBeTruthy();
 });
 
 test('the first visit asks for details, then opens the app with a goal', async () => {

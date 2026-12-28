@@ -25,3 +25,14 @@ export const profileLimits = {
   weightKg: { min: 35, max: 300 },
   manualGoalKcal: { min: 800, max: 6000 },
 } as const;
+
+/** XP for logging meals. The first food in a meal earns it; more foods in the same meal don't. */
+export const mealXp = { logged: 2, proteinBonus: 2, proteinBonusFromG: 25 } as const;
+
+/** Limits that catch typing mistakes, not eating habits. */
+export const foodLimits = {
+  kcal: { min: 0, max: 10000 },
+  macroG: { min: 0, max: 1000 },
+  amount: { min: 0.01, max: 10000 },
+  portionQty: { min: 1, max: 5000 },
+} as const;

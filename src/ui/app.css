@@ -290,3 +290,204 @@ fieldset > .hint {
   border-color: var(--color-edge);
   color: var(--color-text);
 }
+
+/* A quiet button only tucks up under the main button of a form or a screen. */
+.button-pair .button.quiet {
+  margin-top: 0;
+}
+
+a.button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.hint a {
+  color: inherit;
+}
+
+.screen.full {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+
+.screen-header h1 {
+  margin-bottom: 20px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -8px 0 4px;
+  padding: 0 12px 0 0;
+  background: none;
+  border: 0;
+  color: var(--color-gold);
+  font: inherit;
+  font-weight: 600;
+}
+
+.back span {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.bar {
+  height: 18px;
+  background: var(--color-field);
+  border: 3px solid var(--color-outline);
+}
+
+.bar > div {
+  height: 100%;
+  background: var(--color-gold);
+}
+
+.bar-notes,
+.meal-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.xp {
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.day-picker {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.day-picker button {
+  height: 48px;
+  padding: 0;
+  background: var(--color-panel);
+  border: 3px solid var(--color-outline);
+  border-radius: 0;
+  color: var(--color-gold);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.day-picker button:disabled {
+  opacity: 0.35;
+}
+
+.meal {
+  padding-bottom: 4px;
+}
+
+.meal-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.meal-actions a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--color-gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.meal-actions a + a {
+  color: var(--color-text-muted);
+}
+
+.food-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.food-list.panel {
+  padding: 6px 16px;
+}
+
+.food-list li + li {
+  border-top: 2px solid var(--color-outline);
+}
+
+.food-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.food-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.food-kcal {
+  flex: none;
+}
+
+.number-input.search {
+  margin-bottom: 20px;
+}
+
+.number-input.search input {
+  appearance: none;
+}
+
+.list-title {
+  margin-bottom: 10px;
+}
+
+.button-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-note {
+  margin: -12px 0 20px;
+}
+
+.toast-area {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 16px);
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 8px 20px;
+  background: var(--color-gold);
+  border: 3px solid var(--color-outline);
+  color: var(--color-on-gold);
+  font-family: var(--font-heading);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.back:focus-visible,
+.food-row:focus-visible,
+.day-picker button:focus-visible,
+.meal-actions a:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}

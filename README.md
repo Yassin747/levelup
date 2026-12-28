@@ -2,7 +2,7 @@
 
 A calorie and habit tracker that plays like a game. It is a web app made to be added to an iPhone home screen.
 
-Status: phase 2, your profile and daily calorie goal. The Diary and Trophies tabs are still empty.
+Status: phase 3, part 1. You can log meals from a built-in food list or your own foods, and they earn XP. Barcode scanning and online search come next. The Trophies tab is still empty.
 
 Everything you enter is saved in the browser on your own device.
 
@@ -19,7 +19,11 @@ Every push to `main` that passes the checks is deployed to GitHub Pages.
 
 ## Layout
 
-- `src/config` colors, fonts and, later, the game numbers
+- `src/config` colors, fonts, the game numbers and the built-in food list
 - `src/logic` rules as plain TypeScript, with no screens or storage
 - `src/data` saving and loading
 - `src/ui` screens
+
+## Food values
+
+`src/config/foods.json` is built from USDA [FoodData Central](https://fdc.nal.usda.gov/) (public domain): the FNDDS survey foods and SR Legacy. Entries marked `usda` carry the `fdcId` they came from. Entries marked `estimate` are typical recipes worked out from USDA ingredients, and the app labels them as estimates.

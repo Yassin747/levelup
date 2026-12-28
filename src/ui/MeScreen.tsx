@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { calculateTarget } from '../logic/calorie';
 import type { Profile } from '../logic/types';
 import { activityLabels, formatNumber, goalLabels, sexLabels } from './labels';
@@ -62,6 +63,16 @@ export function MeScreen({ profile, onSave }: Props) {
       <button type="button" className="button" onClick={() => setEditing(true)}>
         Edit details
       </button>
+      <Link to="/foods" className="button quiet">
+        My foods
+      </Link>
+      <p className="hint">
+        Basic food values come from the US Department of Agriculture’s{' '}
+        <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">
+          FoodData Central
+        </a>
+        .
+      </p>
     </>
   );
 }
