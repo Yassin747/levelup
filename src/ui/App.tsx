@@ -13,6 +13,7 @@ import { MeScreen } from './MeScreen';
 import { MyFoodsScreen } from './MyFoodsScreen';
 import { PixelIcon } from './PixelIcon';
 import { ProfileForm } from './ProfileForm';
+import { ScanTestScreen } from './ScanTestScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
 import { type Log, useLog } from './useLog';
@@ -109,6 +110,7 @@ function Game({ storage, profile, foodLog, onSaveProfile }: GameProps) {
           <Route path="/copy/:date/:slot" element={<MealRoute log={log} today={today} action="copy" />} />
           <Route path="/item/:id" element={<ItemRoute log={log} today={today} />} />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
+          <Route path="/scan-test" element={<ScanTestRoute />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -228,6 +230,11 @@ function EditItem({ item, log, today }: RouteProps & { item: MealItem }) {
 function FoodsRoute({ log }: { log: Log }) {
   const navigate = useNavigate();
   return <MyFoodsScreen log={log} onBack={() => navigate('/me', { replace: true })} />;
+}
+
+function ScanTestRoute() {
+  const navigate = useNavigate();
+  return <ScanTestScreen onBack={() => navigate('/me', { replace: true })} />;
 }
 
 const TOAST_MS = 2500;

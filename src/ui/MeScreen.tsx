@@ -66,6 +66,9 @@ export function MeScreen({ profile, onSave }: Props) {
       <Link to="/foods" className="button quiet">
         My foods
       </Link>
+      <Link to="/scan-test" className="button quiet">
+        Test the barcode camera
+      </Link>
       <p className="hint">
         Basic food values come from the US Department of Agriculture’s{' '}
         <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">
