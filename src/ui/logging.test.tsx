@@ -1,8 +1,11 @@
-import { act, cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { addDays, localDate } from '../logic/dates';
 import { logged, rice, withProtein } from '../logic/testFood';
 import { fakeStorage, follow, heading, open, press, saved, type } from './testApp';
+
+// Trophies have their own tests. Without them the XP here is easier to follow.
+vi.mock('../config/trophies', () => ({ trophies: [], trophyXp: {} }));
 
 afterEach(() => {
   cleanup();
@@ -28,7 +31,7 @@ test('logging a searched food fills the diary and earns XP', async () => {
   await heading('Diary');
   expect(meal('Lunch').getByText('White rice, cooked')).toBeTruthy();
   expect(meal('Lunch').getByText('+2 XP')).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toBe('+2 XP');
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('+2 XP'));
   expect(storage.putItems.mock.calls[0]![1]).toEqual({ date: today, goalKcal: 2770 });
 
   follow('Home');

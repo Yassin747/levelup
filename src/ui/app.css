@@ -585,3 +585,59 @@ a.button {
   font-size: 30px;
   line-height: 1.1;
 }
+
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.trophy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.trophy.locked h3 {
+  color: var(--color-text-muted);
+}
+
+.bar.small {
+  height: 12px;
+  margin: 6px 0 2px;
+}
+
+.popup-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 72px 16px calc(env(safe-area-inset-bottom) + 16px);
+  background: rgb(0 0 0 / 70%);
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+}
+
+.popup ul {
+  overflow-y: auto;
+}
+
+.popup .button {
+  flex: none;
+}
+
+.toast-area {
+  z-index: 2;
+}

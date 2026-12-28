@@ -5,7 +5,7 @@ import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
 import { isDate } from '../logic/dates';
 import { levelFor, unfinishedDays } from '../logic/game';
-import { type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
+import { emptyLog, type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
 import { AddFoodScreen } from './AddFoodScreen';
 import { AmountForm } from './AmountForm';
 import { CopyMealScreen } from './CopyMealScreen';
@@ -18,12 +18,12 @@ import { ProfileForm } from './ProfileForm';
 import { ResultScreen } from './ResultScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
+import { TrophiesScreen } from './TrophiesScreen';
+import { TrophyPopup } from './TrophyPopup';
 import { type Log, useLog } from './useLog';
 import { useToday } from './useToday';
 
 type LoadState = 'loading' | 'ready' | 'failed';
-
-const emptyLog: FoodLog = { items: [], days: [], foods: [], bonuses: [] };
 
 interface AppProps {
   storage: Storage;
@@ -93,7 +93,7 @@ const goalOf = (profile: Profile) => calculateTarget(profile, new Date().getFull
 
 function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps) {
   const today = useToday();
-  const log = useLog(storage, foodLog, goalOf(profile));
+  const log = useLog(storage, foodLog, goalOf(profile), today);
 
   // The next day's result takes the place of Home until the player has seen it.
   const [waiting] = unfinishedDays(log, today);
@@ -115,10 +115,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
           {!waiting && <Route path="/" element={<HomeScreen log={log} today={today} />} />}
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
-          <Route
-            path="/trophies"
-            element={<ComingNext name="Trophies" text="The trophies you earn will be on display here." />}
-          />
+          <Route path="/trophies" element={<TrophiesScreen log={log} today={today} />} />
           <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} onSave={saveProfile} />} />
         </Route>
         <Route element={<FullScreen />}>
@@ -130,6 +127,9 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {log.justUnlocked.length > 0 && (
+        <TrophyPopup trophies={log.justUnlocked} onClose={log.clearJustUnlocked} />
+      )}
       <XpToast xp={log.xp} />
     </div>
   );
@@ -300,14 +300,5 @@ function XpToast({ xp }: { xp: number }) {
         </div>
       )}
     </div>
-  );
-}
-
-function ComingNext({ name, text }: { name: string; text: string }) {
-  return (
-    <>
-      <h1>{name}</h1>
-      <p className="panel">{text}</p>
-    </>
   );
 }

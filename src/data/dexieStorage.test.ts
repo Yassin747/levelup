@@ -38,7 +38,7 @@ test('updating from the first version keeps the profile', async () => {
 
   const storage = createDexieStorage('test-upgrade');
   expect(await storage.loadProfile()).toEqual(profile);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [], foods: [], bonuses: [] });
+  expect(await storage.loadLog()).toEqual({ items: [], days: [], foods: [], bonuses: [], unlocks: [] });
 });
 
 test('updating from the meal logging version keeps everything and hands out streaks already earned', async () => {
@@ -68,19 +68,23 @@ test('logged food, days, bonuses and saved foods survive reopening, and can be r
   const day = { date: item.date, goalKcal: 2200 };
   const mine = { ...rice, id: 'mine', source: 'mine' as const };
   const bonus = { date: item.date, days: 3, xp: 10 };
+  const unlock = { id: 'first_bite', date: item.date };
   const storage = createDexieStorage('test-log');
   await storage.putItems([item], day, [bonus]);
   await storage.putFood(mine);
+  await storage.putUnlocks([unlock]);
+  await storage.putUnlocks([unlock]);
   expect(await createDexieStorage('test-log').loadLog()).toEqual({
     items: [item],
     days: [day],
     foods: [mine],
     bonuses: [bonus],
+    unlocks: [unlock],
   });
 
   const changed = { ...day, goalKcal: 2000, finished: true };
   await storage.putDay(changed);
   await storage.deleteItem(item.id);
   await storage.deleteFood(mine.id);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [changed], foods: [], bonuses: [bonus] });
+  expect(await storage.loadLog()).toEqual({ items: [], days: [changed], foods: [], bonuses: [bonus], unlocks: [unlock] });
 });

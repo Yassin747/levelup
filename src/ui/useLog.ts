@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { builtInFoods } from '../config/foods';
+import type { Trophy } from '../config/trophies';
 import type { Storage } from '../data/storage';
 import { earnedBonuses, xpFrom } from '../logic/game';
+import { newTrophies, statsFrom } from '../logic/trophies';
 import type { Amount, Day, Food, FoodLog, MealItem, MealSlot } from '../logic/types';
 
 export interface Log extends FoodLog {
@@ -19,6 +21,9 @@ export interface Log extends FoodLog {
   removeFood(id: string): Promise<void>;
   /** A changed goal counts from today on. Earlier days keep the goal they had. */
   setGoalFrom(today: string, goalKcal: number): Promise<void>;
+  /** Trophies unlocked since the player last closed the pop-up. */
+  justUnlocked: readonly Trophy[];
+  clearJustUnlocked(): void;
 }
 
 const replaceBy = <T,>(list: readonly T[], next: readonly T[], key: (entry: T) => string): T[] => {
@@ -30,8 +35,29 @@ const replaceBy = <T,>(list: readonly T[], next: readonly T[], key: (entry: T) =
  * The food log, kept in memory and saved on every change. Each change is saved first and shown
  * after, so the screen never shows something that wasn't saved.
  */
-export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: number): Log {
+export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: number, today: string): Log {
   const [log, setLog] = useState(loaded);
+  const [justUnlocked, setJustUnlocked] = useState<readonly Trophy[]>([]);
+
+  // Runs again after each unlock, because its XP can reach the level another trophy waits for.
+  useEffect(() => {
+    const earned = newTrophies(statsFrom(log), log.unlocks);
+    if (earned.length === 0) return;
+    let current = true;
+    const unlocks = earned.map(({ id }) => ({ id, date: today }));
+    storage.putUnlocks(unlocks).then(
+      () => {
+        if (!current) return;
+        setLog((before) => ({ ...before, unlocks: replaceBy(before.unlocks, unlocks, ({ id }) => id) }));
+        setJustUnlocked((before) => replaceBy(before, earned, ({ id }) => id));
+      },
+      // Nothing is lost: the next change, or the next visit, tries again.
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [storage, log, today]);
 
   const goalFor = useCallback(
     (date: string) => log.days.find((day) => day.date === date)?.goalKcal ?? currentGoalKcal,
@@ -58,6 +84,8 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
       ...log,
       xp: xpFrom(log),
       allFoods: [...log.foods, ...builtInFoods],
+      justUnlocked,
+      clearJustUnlocked: () => setJustUnlocked([]),
       goalFor,
       isFinished: (date) => dayFor(date).finished === true,
       addFoods(date, slot, foods) {
@@ -98,5 +126,5 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
         setLog((current) => ({ ...current, days: replaceBy(current.days, changed, ({ date }) => date) }));
       },
     };
-  }, [storage, log, goalFor]);
+  }, [storage, log, goalFor, justUnlocked]);
 }

@@ -1,9 +1,12 @@
-import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
 import { addDays, localDate } from '../logic/dates';
 import { logged, rice } from '../logic/testFood';
 import type { MealItem } from '../logic/types';
 import { fakeStorage, follow, heading, open, press, saved, type } from './testApp';
+
+// Trophies have their own tests. Without them the XP here is easier to follow.
+vi.mock('../config/trophies', () => ({ trophies: [], trophyXp: {} }));
 
 afterEach(cleanup);
 
@@ -26,7 +29,7 @@ test('opening the app the next day shows the result, and collecting it fills the
   await heading('Home');
   expect(storage.putDay.mock.calls).toEqual([[goal(yesterday, true)]]);
   expect(levelText()).toContain('44 of 100 XP');
-  expect(screen.getByRole('status').textContent).toBe('+40 XP');
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('+40 XP'));
 });
 
 test('several days wait in line, oldest first', async () => {
@@ -119,7 +122,7 @@ test('reaching a new level is announced before and after', async () => {
   expect(screen.getByText('This takes you to level 2.')).toBeTruthy();
   press('Collect 40 XP');
   await heading('Home');
-  expect(screen.getByRole('status').textContent).toBe('Level 2!+40 XP');
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Level 2!+40 XP'));
   expect(levelText()).toContain('32 of 200 XP');
 });
 
@@ -138,7 +141,7 @@ test('the second meal on the third day earns the streak bonus, for good', async 
   press('Add to meal');
   await heading('Diary');
   expect(storage.putItems.mock.calls[0]![2]).toEqual([{ date: today, days: 3, xp: 10 }]);
-  expect(screen.getByRole('status').textContent).toContain('+12 XP');
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('+12 XP'));
   follow('Home');
   expect(screen.getByText('3 days in a row')).toBeTruthy();
   expect(levelText()).toContain('2 of 200 XP');

@@ -95,9 +95,10 @@ test('XP counts meals, finished days and bonuses, but not unfinished days', () =
   const items = dayOf(2000);
   const bonuses: StreakBonus[] = [{ date: START, days: 3, xp: 10 }];
   const day = { date: START, goalKcal: 2000 };
-  expect(xpFrom({ items, days: [day], bonuses: [] })).toBe(4);
-  expect(xpFrom({ items, days: [{ ...day, finished: true }], bonuses })).toBe(4 + 40 + 10);
-  expect(xpFrom({ items: [], days: [{ ...day, finished: true }], bonuses: [] })).toBe(0);
+  expect(xpFrom({ items, days: [day], bonuses: [], unlocks: [] })).toBe(4);
+  expect(xpFrom({ items, days: [{ ...day, finished: true }], bonuses, unlocks: [] })).toBe(4 + 40 + 10);
+  expect(xpFrom({ items, days: [], bonuses: [], unlocks: [{ id: 'first_bite', date: START }] })).toBe(4 + 25);
+  expect(xpFrom({ items: [], days: [{ ...day, finished: true }], bonuses: [], unlocks: [] })).toBe(0);
 });
 
 test('past days with food wait for their result, oldest first', () => {

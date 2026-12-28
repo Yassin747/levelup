@@ -90,10 +90,19 @@ export interface StreakBonus {
   xp: number;
 }
 
+/** A trophy the player has. Kept for good, whatever changes later. */
+export interface Unlock {
+  id: string;
+  date: string;
+}
+
 export interface FoodLog {
   items: MealItem[];
   days: Day[];
   /** The foods the player saved. */
   foods: Food[];
   bonuses: StreakBonus[];
+  unlocks: Unlock[];
 }
+
+export const emptyLog: FoodLog = { items: [], days: [], foods: [], bonuses: [], unlocks: [] };

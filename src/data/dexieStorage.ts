@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { earnedBonuses } from '../logic/game';
-import type { Day, Food, MealItem, Profile, StreakBonus } from '../logic/types';
+import type { Day, Food, MealItem, Profile, StreakBonus, Unlock } from '../logic/types';
 import type { Storage } from './storage';
 
 /** There is only ever one profile, so it always has the same key. */
@@ -12,6 +12,7 @@ class LevelUpDatabase extends Dexie {
   days!: Table<Day, string>;
   foods!: Table<Food, string>;
   bonuses!: Table<StreakBonus, [string, number]>;
+  unlocks!: Table<Unlock, string>;
 
   constructor(name: string) {
     super(name);
@@ -24,6 +25,7 @@ class LevelUpDatabase extends Dexie {
         const items: MealItem[] = await tx.table('items').toArray();
         await tx.table('bonuses').bulkPut(earnedBonuses(items, []));
       });
+    this.version(4).stores({ unlocks: 'id' });
   }
 }
 
@@ -37,13 +39,14 @@ export function createDexieStorage(name = 'levelup'): Storage {
       await db.profile.put(profile, PROFILE_KEY);
     },
     async loadLog() {
-      const [items, days, foods, bonuses] = await Promise.all([
+      const [items, days, foods, bonuses, unlocks] = await Promise.all([
         db.items.toArray(),
         db.days.toArray(),
         db.foods.toArray(),
         db.bonuses.toArray(),
+        db.unlocks.toArray(),
       ]);
-      return { items, days, foods, bonuses };
+      return { items, days, foods, bonuses, unlocks };
     },
     async putItems(items, day, bonuses) {
       await db.transaction('rw', db.items, db.days, db.bonuses, async () => {
@@ -57,6 +60,9 @@ export function createDexieStorage(name = 'levelup'): Storage {
     },
     async putDay(day) {
       await db.days.put(day);
+    },
+    async putUnlocks(unlocks) {
+      await db.unlocks.bulkPut(unlocks);
     },
     async putFood(food) {
       await db.foods.put(food);
