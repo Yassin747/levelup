@@ -51,6 +51,8 @@ export interface Food {
   portions: Portion[];
   /** An estimate is worked out from a typical recipe, or is a chain's number from another country. */
   source: 'usda' | 'chain' | 'estimate' | 'mine' | 'quick';
+  /** On a packaged food the player saved, so scanning it again finds it without internet. */
+  barcode?: string;
   /** Whose menu a restaurant item's numbers come from. */
   valuesFrom?: string;
 }

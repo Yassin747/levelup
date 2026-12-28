@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
+import type { ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import type { Day, Food, FoodLog, MealItem, Profile } from '../logic/types';
 import { App } from './App';
@@ -31,10 +32,15 @@ export function fakeStorage(profile: Profile | null, log: Partial<FoodLog> = {})
   } satisfies Storage;
 }
 
-export const open = (storage: Storage, path = '/') =>
+export const noProducts: ProductSource = {
+  find: () => Promise.reject(new Error('offline')),
+  search: () => Promise.reject(new Error('offline')),
+};
+
+export const open = (storage: Storage, path = '/', products = noProducts) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App storage={storage} />
+      <App storage={storage} products={products} />
     </MemoryRouter>,
   );
 

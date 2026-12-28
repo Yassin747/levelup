@@ -11,6 +11,9 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'mediaDevices');
 });
 
+const sure = (barcode: string) => ({ barcode, isSure: true });
+const unsure = (barcode: string) => ({ barcode, isSure: false });
+
 function useCamera(getUserMedia: () => Promise<unknown>) {
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
 }
@@ -30,12 +33,26 @@ function fakeCamera() {
 
 test('reports a barcode once and turns the camera off', async () => {
   const stop = fakeCamera();
-  read.mockResolvedValueOnce(null).mockResolvedValue('6221033101234');
+  read.mockResolvedValueOnce(null).mockResolvedValue(sure('6221033101234'));
   const onFound = vi.fn();
   render(<BarcodeScanner onFound={onFound} />);
   await waitFor(() => expect(onFound).toHaveBeenCalledWith('6221033101234'));
   expect(stop).toHaveBeenCalled();
   await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(onFound).toHaveBeenCalledTimes(1);
+});
+
+test('an unsure reading needs two pictures in a row that agree', async () => {
+  fakeCamera();
+  read
+    .mockResolvedValueOnce(unsure('1'))
+    .mockResolvedValueOnce(unsure('2'))
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(unsure('2'))
+    .mockResolvedValue(unsure('3'));
+  const onFound = vi.fn();
+  render(<BarcodeScanner onFound={onFound} />);
+  await waitFor(() => expect(onFound).toHaveBeenCalledWith('3'));
   expect(onFound).toHaveBeenCalledTimes(1);
 });
 

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { draftFromFood, emptyFoodDraft, type FoodBasis, type FoodDraft, readFoodDraft } from '../logic/foodForm';
+import { draftFromFood, emptyFoodDraft, type FoodBasis, type FoodDraft, numbersFit, readFoodDraft } from '../logic/foodForm';
 import type { Food } from '../logic/types';
 import { ChoiceGroup } from './ChoiceGroup';
 import { NumberField } from './NumberField';
@@ -10,7 +10,9 @@ import { useSave } from './useSave';
 
 interface Props {
   food: Food | null;
-  suggestedName?: string;
+  /** What a new food starts with. */
+  start?: Partial<FoodDraft>;
+  barcode?: string;
   saveLabel: string;
   onSave: (food: Food) => Promise<void>;
   onRemove?: () => Promise<void>;
@@ -22,9 +24,9 @@ const bases: { value: FoodBasis; name: string }[] = [
   { value: 'serving', name: 'A serving' },
 ];
 
-export function FoodForm({ food, suggestedName = '', saveLabel, onSave, onRemove }: Props) {
+export function FoodForm({ food, start, barcode, saveLabel, onSave, onRemove }: Props) {
   const [draft, setDraft] = useState<FoodDraft>(() =>
-    food ? draftFromFood(food) : { ...emptyFoodDraft, name: suggestedName },
+    food ? draftFromFood(food) : { ...emptyFoodDraft, ...start },
   );
   const [showErrors, setShowErrors] = useState(false);
   const { save, failed } = useSave();
@@ -42,7 +44,11 @@ export function FoodForm({ food, suggestedName = '', saveLabel, onSave, onRemove
     if (!details) {
       setShowErrors(true);
       showFirstError(event.currentTarget);
-    } else void save(() => onSave({ ...details, id: food?.id ?? `mine-${crypto.randomUUID()}`, source: 'mine' }));
+      return;
+    }
+    const code = food?.barcode ?? barcode;
+    const id = food?.id ?? `mine-${crypto.randomUUID()}`;
+    void save(() => onSave({ ...details, id, source: 'mine', ...(code && { barcode: code }) }));
   }
 
   return (
@@ -62,6 +68,11 @@ export function FoodForm({ food, suggestedName = '', saveLabel, onSave, onRemove
       </div>
       {draft.basis !== 'serving' && (
         <NumberField label="One packet or piece is (optional)" unit={draft.basis} decimal {...field('portionQty')} />
+      )}
+      {read.food && !numbersFit(read.food.nutrients) && (
+        <p className="hint" role="status">
+          The calories don’t fit the protein, carbs and fat. Check them against the label.
+        </p>
       )}
       {failed && <SaveError />}
       <button type="submit" className="button">

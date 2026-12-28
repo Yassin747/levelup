@@ -66,15 +66,20 @@ export function MeScreen({ profile, onSave }: Props) {
       <Link to="/foods" className="button quiet">
         My foods
       </Link>
-      <Link to="/scan-test" className="button quiet">
-        Test the barcode camera
-      </Link>
       <p className="hint">
         Basic food values come from the US Department of Agriculture’s{' '}
         <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">
           FoodData Central
         </a>
-        .
+        . Online search and barcodes use{' '}
+        <a href="https://world.openfoodfacts.org/" target="_blank" rel="noreferrer">
+          Open Food Facts
+        </a>
+        , under the{' '}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">
+          Open Database License
+        </a>
+        . They send only the words or barcode you look up.
       </p>
     </>
   );
