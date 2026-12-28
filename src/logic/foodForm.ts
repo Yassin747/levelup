@@ -86,6 +86,12 @@ export function readFoodDraft(draft: FoodDraft): {
   };
 }
 
+/** Roughly what the protein, carbs and fat add up to. Labels round, and fiber counts for less. */
+export function numbersFit({ kcal, proteinG, carbsG, fatG }: Nutrients): boolean {
+  if (proteinG === null || carbsG === null || fatG === null) return true;
+  return Math.abs(kcal - (4 * proteinG + 4 * carbsG + 9 * fatG)) <= Math.max(25, kcal * 0.18);
+}
+
 export function readCount(typed: string): number | null {
   const count = parseNumber(typed);
   return outside(count, foodLimits.amount) ? null : count;

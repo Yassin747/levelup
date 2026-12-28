@@ -50,17 +50,21 @@ export function BarcodeScanner({ onFound }: { onFound: (barcode: string) => void
 
       const canvas = document.createElement('canvas');
       const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+      let unsure: string | null = null;
       while (!stopped) {
         const { videoWidth: width, videoHeight: height } = view;
         if (width > 0) {
           canvas.width = width;
           canvas.height = height;
           pen.drawImage(view, 0, 0);
-          const barcode = await readProductBarcode(pen.getImageData(0, 0, width, height));
-          if (barcode && !stopped) {
+          const reading = await readProductBarcode(pen.getImageData(0, 0, width, height));
+          if (stopped) return;
+          // An unsure reading counts once two pictures in a row agree.
+          if (reading && (reading.isSure || reading.barcode === unsure)) {
             stop();
-            report.current(barcode);
+            report.current(reading.barcode);
           }
+          unsure = reading?.barcode ?? null;
         }
         await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
       }

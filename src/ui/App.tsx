@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
+import { openFoodFacts, type ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
 import { isDate } from '../logic/dates';
@@ -13,7 +14,6 @@ import { MeScreen } from './MeScreen';
 import { MyFoodsScreen } from './MyFoodsScreen';
 import { PixelIcon } from './PixelIcon';
 import { ProfileForm } from './ProfileForm';
-import { ScanTestScreen } from './ScanTestScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
 import { type Log, useLog } from './useLog';
@@ -23,7 +23,12 @@ type LoadState = 'loading' | 'ready' | 'failed';
 
 const emptyLog: FoodLog = { items: [], days: [], foods: [] };
 
-export function App({ storage }: { storage: Storage }) {
+interface AppProps {
+  storage: Storage;
+  products?: ProductSource;
+}
+
+export function App({ storage, products = openFoodFacts }: AppProps) {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [foodLog, setFoodLog] = useState<FoodLog>(emptyLog);
@@ -71,11 +76,12 @@ export function App({ storage }: { storage: Storage }) {
     );
   }
 
-  return <Game storage={storage} profile={profile} foodLog={foodLog} onSaveProfile={save} />;
+  return <Game storage={storage} products={products} profile={profile} foodLog={foodLog} onSaveProfile={save} />;
 }
 
 interface GameProps {
   storage: Storage;
+  products: ProductSource;
   profile: Profile;
   foodLog: FoodLog;
   onSaveProfile: (profile: Profile) => Promise<void>;
@@ -83,7 +89,7 @@ interface GameProps {
 
 const goalOf = (profile: Profile) => calculateTarget(profile, new Date().getFullYear()).goalKcal;
 
-function Game({ storage, profile, foodLog, onSaveProfile }: GameProps) {
+function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps) {
   const today = useToday();
   const log = useLog(storage, foodLog, goalOf(profile));
 
@@ -106,11 +112,10 @@ function Game({ storage, profile, foodLog, onSaveProfile }: GameProps) {
           <Route path="/me" element={<MeScreen profile={profile} onSave={saveProfile} />} />
         </Route>
         <Route element={<FullScreen />}>
-          <Route path="/add/:date/:slot" element={<MealRoute log={log} today={today} action="add" />} />
-          <Route path="/copy/:date/:slot" element={<MealRoute log={log} today={today} action="copy" />} />
+          <Route path="/add/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="add" />} />
+          <Route path="/copy/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="copy" />} />
           <Route path="/item/:id" element={<ItemRoute log={log} today={today} />} />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
-          <Route path="/scan-test" element={<ScanTestRoute />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -165,7 +170,12 @@ function PastDay({ log, today }: RouteProps) {
   return <DiaryScreen log={log} date={date} today={today} />;
 }
 
-function MealRoute({ log, today, action }: RouteProps & { action: 'add' | 'copy' }) {
+interface MealRouteProps extends RouteProps {
+  products: ProductSource;
+  action: 'add' | 'copy';
+}
+
+function MealRoute({ log, products, today, action }: MealRouteProps) {
   const params = useParams();
   const navigate = useNavigate();
   const { date } = params;
@@ -180,6 +190,7 @@ function MealRoute({ log, today, action }: RouteProps & { action: 'add' | 'copy'
   return action === 'add' ? (
     <AddFoodScreen
       log={log}
+      products={products}
       slot={slot}
       today={today}
       onAdd={(food, amount) => add([{ food, ...amount }])}
@@ -230,11 +241,6 @@ function EditItem({ item, log, today }: RouteProps & { item: MealItem }) {
 function FoodsRoute({ log }: { log: Log }) {
   const navigate = useNavigate();
   return <MyFoodsScreen log={log} onBack={() => navigate('/me', { replace: true })} />;
-}
-
-function ScanTestRoute() {
-  const navigate = useNavigate();
-  return <ScanTestScreen onBack={() => navigate('/me', { replace: true })} />;
 }
 
 const TOAST_MS = 2500;

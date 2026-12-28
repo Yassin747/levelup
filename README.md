@@ -2,9 +2,9 @@
 
 A calorie and habit tracker that plays like a game. It is a web app made to be added to an iPhone home screen.
 
-Status: phase 3, part 1. You can log meals from a built-in food list or your own foods, and they earn XP. Barcode scanning and online search come next. The Trophies tab is still empty.
+Status: phase 3. You can log meals from a built-in food list, your own foods, an online product search or a barcode, and they earn XP. The Trophies tab is still empty.
 
-Everything you enter is saved in the browser on your own device.
+Everything you enter is saved in the browser on your own device. Online search and barcodes send only the words or barcode to [Open Food Facts](https://world.openfoodfacts.org/) (ODbL).
 
 ## Run it
 

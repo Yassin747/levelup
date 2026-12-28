@@ -505,3 +505,31 @@ a.button {
   border: 3px solid var(--color-gold);
   margin-bottom: 8px;
 }
+
+.find-pair {
+  margin: -8px 0 20px;
+}
+
+.online-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.online-search .number-input {
+  margin: 0;
+}
+
+.online-search input {
+  appearance: none;
+}
+
+.online-search .button {
+  width: auto;
+  padding-inline: 20px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
