@@ -34,6 +34,7 @@ export function fakeStorage(profile: Profile | null, log: Partial<FoodLog> = {})
     deleteWorkout: vi.fn(async (_: string) => {}),
     putWeighIns: vi.fn(async (_: readonly WeighIn[]) => {}),
     deleteWeighIn: vi.fn(async (_: string) => {}),
+    replaceAll: vi.fn(async (_profile: Profile, _log: FoodLog) => {}),
     deleteFood: vi.fn(async (_: string) => {}),
   } satisfies Storage;
 }

@@ -16,4 +16,6 @@ export interface Storage {
   deleteWeighIn(date: string): Promise<void>;
   putFood(food: Food): Promise<void>;
   deleteFood(id: string): Promise<void>;
+  /** Swaps everything for a restored copy, or changes nothing if that fails. */
+  replaceAll(profile: Profile, log: FoodLog): Promise<void>;
 }

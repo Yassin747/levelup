@@ -105,3 +105,25 @@ test('workouts and weigh-ins survive reopening, one weigh-in a day', async () =>
   await storage.deleteWeighIn('2026-03-10');
   expect(await storage.loadLog()).toEqual(emptyLog);
 });
+
+test('restoring a copy replaces everything that was there', async () => {
+  const storage = createDexieStorage('test-restore');
+  await storage.saveProfile(profile);
+  await storage.putWeighIns([{ date: '2026-03-10', kg: 82 }]);
+  await storage.putFood({ ...rice, id: 'old', source: 'mine' });
+  const item = logged();
+  const log = { ...emptyLog, items: [item], days: [{ date: item.date, goalKcal: 2000 }] };
+  await storage.replaceAll({ ...profile, weightKg: 70 }, log);
+  expect(await createDexieStorage('test-restore').loadLog()).toEqual(log);
+  expect((await storage.loadProfile())?.weightKg).toBe(70);
+});
+
+test('a restore that fails half way leaves everything as it was', async () => {
+  const storage = createDexieStorage('test-restore-fail');
+  await storage.saveProfile(profile);
+  await storage.putWeighIns([{ date: '2026-03-10', kg: 82 }]);
+  const broken = { ...emptyLog, weighIns: [{ kg: 1 } as never] };
+  await expect(storage.replaceAll({ ...profile, weightKg: 70 }, broken)).rejects.toThrow();
+  expect((await storage.loadLog()).weighIns).toEqual([{ date: '2026-03-10', kg: 82 }]);
+  expect((await storage.loadProfile())?.weightKg).toBe(profile.weightKg);
+});
