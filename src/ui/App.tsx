@@ -1,24 +1,37 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Navigate, NavLink, Route, Routes } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router';
 import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
-import type { Profile } from '../logic/types';
-import { formatNumber } from './labels';
+import { isDate } from '../logic/dates';
+import { type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
+import { AddFoodScreen } from './AddFoodScreen';
+import { AmountForm } from './AmountForm';
+import { CopyMealScreen } from './CopyMealScreen';
+import { DiaryScreen } from './DiaryScreen';
+import { HomeScreen } from './HomeScreen';
 import { MeScreen } from './MeScreen';
+import { MyFoodsScreen } from './MyFoodsScreen';
 import { PixelIcon } from './PixelIcon';
 import { ProfileForm } from './ProfileForm';
+import { ScreenHeader } from './ScreenHeader';
 import { tabs } from './tabs';
+import { type Log, useLog } from './useLog';
+import { useToday } from './useToday';
 
 type LoadState = 'loading' | 'ready' | 'failed';
+
+const emptyLog: FoodLog = { items: [], days: [], foods: [] };
 
 export function App({ storage }: { storage: Storage }) {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [foodLog, setFoodLog] = useState<FoodLog>(emptyLog);
 
   const load = useCallback(() => {
-    storage.loadProfile().then(
-      (saved) => {
-        setProfile(saved);
+    Promise.all([storage.loadProfile(), storage.loadLog()]).then(
+      ([savedProfile, savedLog]) => {
+        setProfile(savedProfile);
+        setFoodLog(savedLog);
         setLoadState('ready');
       },
       () => setLoadState('failed'),
@@ -57,43 +70,179 @@ export function App({ storage }: { storage: Storage }) {
     );
   }
 
+  return <Game storage={storage} profile={profile} foodLog={foodLog} onSaveProfile={save} />;
+}
+
+interface GameProps {
+  storage: Storage;
+  profile: Profile;
+  foodLog: FoodLog;
+  onSaveProfile: (profile: Profile) => Promise<void>;
+}
+
+const goalOf = (profile: Profile) => calculateTarget(profile, new Date().getFullYear()).goalKcal;
+
+function Game({ storage, profile, foodLog, onSaveProfile }: GameProps) {
+  const today = useToday();
+  const log = useLog(storage, foodLog, goalOf(profile));
+
+  async function saveProfile(next: Profile) {
+    await onSaveProfile(next);
+    await log.setGoalFrom(today, goalOf(next));
+  }
+
   return (
     <div className="app">
-      <main className="screen">
-        <Routes>
-          <Route path="/" element={<HomeScreen profile={profile} />} />
-          <Route path="/diary" element={<ComingNext name="Diary" text="You’ll log your meals here." />} />
+      <Routes>
+        <Route element={<Tabs />}>
+          <Route path="/" element={<HomeScreen log={log} today={today} />} />
+          <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
+          <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route
             path="/trophies"
             element={<ComingNext name="Trophies" text="The trophies you earn will be on display here." />}
           />
-          <Route path="/me" element={<MeScreen profile={profile} onSave={save} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          <Route path="/me" element={<MeScreen profile={profile} onSave={saveProfile} />} />
+        </Route>
+        <Route element={<FullScreen />}>
+          <Route path="/add/:date/:slot" element={<MealRoute log={log} today={today} action="add" />} />
+          <Route path="/copy/:date/:slot" element={<MealRoute log={log} today={today} action="copy" />} />
+          <Route path="/item/:id" element={<ItemRoute log={log} today={today} />} />
+          <Route path="/foods" element={<FoodsRoute log={log} />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <XpToast xp={log.xp} />
+    </div>
+  );
+}
+
+function Tabs() {
+  return (
+    <>
+      <main className="screen">
+        <Outlet />
       </main>
       <nav className="tab-bar" aria-label="Main">
         {tabs.map((tab) => (
-          <NavLink key={tab.path} to={tab.path} end className="tab">
+          <NavLink key={tab.path} to={tab.path} end={tab.path === '/'} className="tab">
             <PixelIcon rows={tab.icon} />
             {tab.name}
           </NavLink>
         ))}
       </nav>
-    </div>
+    </>
   );
 }
 
-function HomeScreen({ profile }: { profile: Profile }) {
-  const { goalKcal } = calculateTarget(profile, new Date().getFullYear());
+function FullScreen() {
+  return (
+    <main className="screen full">
+      <Outlet />
+    </main>
+  );
+}
+
+interface RouteProps {
+  log: Log;
+  today: string;
+}
+
+const dayPath = (date: string, today: string) => (date === today ? '/diary' : `/diary/${date}`);
+const isLoggable = (date: string | undefined, today: string): date is string =>
+  date !== undefined && isDate(date) && date <= today;
+
+function PastDay({ log, today }: RouteProps) {
+  const { date } = useParams();
+  if (!isLoggable(date, today) || date === today) return <Navigate to="/diary" replace />;
+  return <DiaryScreen log={log} date={date} today={today} />;
+}
+
+function MealRoute({ log, today, action }: RouteProps & { action: 'add' | 'copy' }) {
+  const params = useParams();
+  const navigate = useNavigate();
+  const { date } = params;
+  const slot = params.slot as MealSlot;
+  if (!isLoggable(date, today) || !mealSlots.includes(slot)) return <Navigate to="/diary" replace />;
+
+  const toDiary = () => navigate(dayPath(date, today), { replace: true });
+  async function add(foods: Parameters<Log['addFoods']>[2]) {
+    await log.addFoods(date!, slot, foods);
+    toDiary();
+  }
+  return action === 'add' ? (
+    <AddFoodScreen
+      log={log}
+      slot={slot}
+      today={today}
+      onAdd={(food, amount) => add([{ food, ...amount }])}
+      onBack={toDiary}
+    />
+  ) : (
+    <CopyMealScreen
+      items={log.items}
+      date={date}
+      slot={slot}
+      today={today}
+      onCopy={(meal) => add(meal.items)}
+      onBack={toDiary}
+    />
+  );
+}
+
+function ItemRoute({ log, today }: RouteProps) {
+  const { id } = useParams();
+  const item = log.items.find((entry) => entry.id === id);
+  if (!item) return <Navigate to="/diary" replace />;
+  return <EditItem key={item.id} item={item} log={log} today={today} />;
+}
+
+function EditItem({ item, log, today }: RouteProps & { item: MealItem }) {
+  const navigate = useNavigate();
+  const toDiary = () => navigate(dayPath(item.date, today), { replace: true });
   return (
     <>
-      <h1>Home</h1>
-      <section className="panel goal">
-        <h2>Your daily goal</h2>
-        <p className="big-number">{formatNumber(goalKcal)} kcal</p>
-        <p>Your level and XP will show here once you can log meals.</p>
-      </section>
+      <ScreenHeader title="Amount" onBack={toDiary} />
+      <AmountForm
+        food={item.food}
+        initial={item}
+        saveLabel="Save changes"
+        onSave={async (amount) => {
+          await log.changeAmount(item, amount);
+          toDiary();
+        }}
+        onRemove={async () => {
+          await log.removeItem(item);
+          toDiary();
+        }}
+      />
     </>
+  );
+}
+
+function FoodsRoute({ log }: { log: Log }) {
+  const navigate = useNavigate();
+  return <MyFoodsScreen log={log} onBack={() => navigate('/me', { replace: true })} />;
+}
+
+const TOAST_MS = 2500;
+
+/** Celebrates XP the moment it is earned. Losing XP by removing food stays quiet. */
+function XpToast({ xp }: { xp: number }) {
+  const before = useRef(xp);
+  const [gained, setGained] = useState(0);
+  useEffect(() => {
+    const difference = xp - before.current;
+    before.current = xp;
+    if (difference <= 0) return;
+    setGained(difference);
+    const timer = setTimeout(() => setGained(0), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [xp]);
+  return (
+    <div role="status" className="toast-area">
+      {gained > 0 && <p className="toast">+{gained} XP</p>}
+    </div>
   );
 }
 

@@ -1,0 +1,45 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { vi } from 'vitest';
+import type { Storage } from '../data/storage';
+import type { Day, Food, FoodLog, MealItem, Profile } from '../logic/types';
+import { App } from './App';
+
+/** Helpers for tests that use the whole app. */
+export const saved: Profile = {
+  sex: 'male',
+  birthYear: new Date().getFullYear() - 30,
+  heightCm: 178,
+  weightKg: 82,
+  activity: 'moderate',
+  goalType: 'maintain',
+  weeklyRateKg: 0.5,
+  manualGoalKcal: null,
+  createdOn: '2026-01-05',
+};
+
+export function fakeStorage(profile: Profile | null, log: Partial<FoodLog> = {}) {
+  return {
+    loadProfile: vi.fn(async () => profile),
+    saveProfile: vi.fn(async (_: Profile) => {}),
+    loadLog: vi.fn(async (): Promise<FoodLog> => ({ items: [], days: [], foods: [], ...log })),
+    putItems: vi.fn(async (_items: readonly MealItem[], _day: Day) => {}),
+    deleteItem: vi.fn(async (_: string) => {}),
+    putDay: vi.fn(async (_: Day) => {}),
+    putFood: vi.fn(async (_: Food) => {}),
+    deleteFood: vi.fn(async (_: string) => {}),
+  } satisfies Storage;
+}
+
+export const open = (storage: Storage, path = '/') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App storage={storage} />
+    </MemoryRouter>,
+  );
+
+export const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
+export const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+export const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+export const follow = (name: string | RegExp) => fireEvent.click(screen.getByRole('link', { name }));
