@@ -1,7 +1,7 @@
 import { type Tier, trophies } from '../config/trophies';
 import { statsFrom } from '../logic/trophies';
 import { Cup } from './Cup';
-import { formatDay, formatNumber } from './labels';
+import { formatDayInText, formatNumber } from './labels';
 import type { Log } from './useLog';
 
 const tiers: readonly [Tier, string][] = [
@@ -38,7 +38,7 @@ export function TrophiesScreen({ log, today }: { log: Log; today: string }) {
                     <div>
                       <h3>{secret ? '???' : title}</h3>
                       <p>{secret ? 'A hidden trophy.' : text}</p>
-                      {date && <p className="hint">Unlocked {formatDay(date, today).replace(/^[TY]/, (c) => c.toLowerCase())}</p>}
+                      {date && <p className="hint">Unlocked {formatDayInText(date, today)}</p>}
                       {!date && !secret && target > 1 && (
                         <>
                           <div className="bar small" aria-hidden="true">

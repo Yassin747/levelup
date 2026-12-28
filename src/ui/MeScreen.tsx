@@ -6,6 +6,7 @@ import type { Profile } from '../logic/types';
 import { activityLabels, formatNumber, formatStreak, goalLabels, sexLabels } from './labels';
 import { ProfileForm } from './ProfileForm';
 import type { Log } from './useLog';
+import { WeightPanel } from './WeightPanel';
 
 interface Props {
   profile: Profile;
@@ -64,6 +65,7 @@ export function MeScreen({ profile, log, today, onSave }: Props) {
         )}
       </section>
       <Details rows={progress} />
+      <WeightPanel weighIns={log.weighIns} today={today} />
       <Details rows={details} />
       <button type="button" className="button" onClick={() => setEditing(true)}>
         Edit details

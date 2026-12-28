@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { earnedBonuses } from '../logic/game';
-import type { Day, Food, MealItem, Profile, StreakBonus, Unlock } from '../logic/types';
+import type { Day, Food, MealItem, Profile, StreakBonus, Unlock, WeighIn, Workout } from '../logic/types';
 import type { Storage } from './storage';
 
 /** There is only ever one profile, so it always has the same key. */
@@ -13,6 +13,8 @@ class LevelUpDatabase extends Dexie {
   foods!: Table<Food, string>;
   bonuses!: Table<StreakBonus, [string, number]>;
   unlocks!: Table<Unlock, string>;
+  workouts!: Table<Workout, string>;
+  weighIns!: Table<WeighIn, string>;
 
   constructor(name: string) {
     super(name);
@@ -26,6 +28,7 @@ class LevelUpDatabase extends Dexie {
         await tx.table('bonuses').bulkPut(earnedBonuses(items, []));
       });
     this.version(4).stores({ unlocks: 'id' });
+    this.version(5).stores({ workouts: 'id', weighIns: 'date' });
   }
 }
 
@@ -39,14 +42,16 @@ export function createDexieStorage(name = 'levelup'): Storage {
       await db.profile.put(profile, PROFILE_KEY);
     },
     async loadLog() {
-      const [items, days, foods, bonuses, unlocks] = await Promise.all([
+      const [items, days, foods, bonuses, unlocks, workouts, weighIns] = await Promise.all([
         db.items.toArray(),
         db.days.toArray(),
         db.foods.toArray(),
         db.bonuses.toArray(),
         db.unlocks.toArray(),
+        db.workouts.toArray(),
+        db.weighIns.toArray(),
       ]);
-      return { items, days, foods, bonuses, unlocks };
+      return { items, days, foods, bonuses, unlocks, workouts, weighIns };
     },
     async putItems(items, day, bonuses) {
       await db.transaction('rw', db.items, db.days, db.bonuses, async () => {
@@ -63,6 +68,18 @@ export function createDexieStorage(name = 'levelup'): Storage {
     },
     async putUnlocks(unlocks) {
       await db.unlocks.bulkPut(unlocks);
+    },
+    async putWorkout(workout) {
+      await db.workouts.put(workout);
+    },
+    async deleteWorkout(id) {
+      await db.workouts.delete(id);
+    },
+    async putWeighIns(weighIns) {
+      await db.weighIns.bulkPut(weighIns);
+    },
+    async deleteWeighIn(date) {
+      await db.weighIns.delete(date);
     },
     async putFood(food) {
       await db.foods.put(food);

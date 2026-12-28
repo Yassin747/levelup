@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { expect, test } from 'vitest';
 import { logged, rice } from '../logic/testFood';
-import type { Profile } from '../logic/types';
+import { emptyLog, type Profile } from '../logic/types';
 import { createDexieStorage } from './dexieStorage';
 
 const profile: Profile = {
@@ -38,7 +38,7 @@ test('updating from the first version keeps the profile', async () => {
 
   const storage = createDexieStorage('test-upgrade');
   expect(await storage.loadProfile()).toEqual(profile);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [], foods: [], bonuses: [], unlocks: [] });
+  expect(await storage.loadLog()).toEqual(emptyLog);
 });
 
 test('updating from the meal logging version keeps everything and hands out streaks already earned', async () => {
@@ -75,6 +75,7 @@ test('logged food, days, bonuses and saved foods survive reopening, and can be r
   await storage.putUnlocks([unlock]);
   await storage.putUnlocks([unlock]);
   expect(await createDexieStorage('test-log').loadLog()).toEqual({
+    ...emptyLog,
     items: [item],
     days: [day],
     foods: [mine],
@@ -86,5 +87,21 @@ test('logged food, days, bonuses and saved foods survive reopening, and can be r
   await storage.putDay(changed);
   await storage.deleteItem(item.id);
   await storage.deleteFood(mine.id);
-  expect(await storage.loadLog()).toEqual({ items: [], days: [changed], foods: [], bonuses: [bonus], unlocks: [unlock] });
+  expect(await storage.loadLog()).toEqual({ ...emptyLog, days: [changed], bonuses: [bonus], unlocks: [unlock] });
+});
+
+test('workouts and weigh-ins survive reopening, one weigh-in a day', async () => {
+  const workout = { id: 'w', date: '2026-03-10', name: 'Push', addedAt: 1, exercises: [{ name: 'Bench press', sets: [{ kg: 60, reps: 8 }] }] };
+  const storage = createDexieStorage('test-gym');
+  await storage.putWorkout(workout);
+  await storage.putWeighIns([{ date: '2026-03-10', kg: 82 }]);
+  await storage.putWeighIns([{ date: '2026-03-10', kg: 81.5 }]);
+  expect(await createDexieStorage('test-gym').loadLog()).toEqual({
+    ...emptyLog,
+    workouts: [workout],
+    weighIns: [{ date: '2026-03-10', kg: 81.5 }],
+  });
+  await storage.deleteWorkout('w');
+  await storage.deleteWeighIn('2026-03-10');
+  expect(await storage.loadLog()).toEqual(emptyLog);
 });

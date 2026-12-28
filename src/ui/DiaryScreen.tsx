@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router';
+import { workoutDayXp } from '../config/rules';
 import { addDays } from '../logic/dates';
 import { dayResult } from '../logic/game';
 import { mealXpFor, totalsFor } from '../logic/meals';
@@ -19,6 +20,8 @@ export function DiaryScreen({ log, date, today }: Props) {
   const items = log.items.filter((item) => item.date === date).sort((a, b) => a.addedAt - b.addedAt);
   const open = (day: string) => navigate(day === today ? '/diary' : `/diary/${day}`, { replace: true });
 
+  const workouts = log.workouts.filter((workout) => workout.date === date).sort((a, b) => a.addedAt - b.addedAt);
+  const weighIn = log.weighIns.find((entry) => entry.date === date);
   const result = dayResult(items, log.goalFor(date));
 
   return (
@@ -77,6 +80,40 @@ export function DiaryScreen({ log, date, today }: Props) {
           </section>
         );
       })}
+      <section className="panel meal" aria-label="Workout">
+        <div className="meal-title">
+          <h2>Workout</h2>
+          {workouts.length > 0 && <span className="xp">+{workoutDayXp} XP</span>}
+        </div>
+        {workouts.length > 0 && (
+          <ul className="food-list">
+            {workouts.map(({ id, name, exercises }) => (
+              <li key={id}>
+                <button type="button" className="food-row" onClick={() => navigate(`/workout/${date}/${id}`)}>
+                  <span className="food-name">
+                    <span>{name}</span>
+                    <span className="hint">{exercises.map((exercise) => exercise.name).join(', ')}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="meal-actions">
+          <Link to={`/workout/${date}/new`} aria-label="Add a workout">
+            + Add a workout
+          </Link>
+        </div>
+      </section>
+      <section className="panel meal" aria-label="Weight">
+        <div className="meal-title">
+          <h2>Weight</h2>
+          {weighIn && <span>{weighIn.kg} kg</span>}
+        </div>
+        <div className="meal-actions">
+          <Link to={`/weight/${date}`} aria-label={weighIn ? 'Change your weight' : 'Add your weight'}>{weighIn ? 'Change it' : '+ Add your weight'}</Link>
+        </div>
+      </section>
       {!log.isFinished(date) && items.length > 0 && (
         <Link to={`/result/${date}`} className="button">
           {date === today ? 'Finish today' : 'See this day’s result'}

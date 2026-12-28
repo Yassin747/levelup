@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { dayBands, mealsForLoggedDay } from '../config/rules';
+import { dayBands, mealsForLoggedDay, workoutDayXp } from '../config/rules';
 import { type Band, dayResult, levelFor } from '../logic/game';
 import { mealsXp, totalsFor } from '../logic/meals';
 import { CalorieBar } from './CalorieBar';
@@ -53,6 +53,12 @@ export function ResultScreen({ log, date, today, diaryPath, onDone }: Props) {
           <dt>Meals, already added</dt>
           <dd>+{mealsXp(items)} XP</dd>
         </div>
+        {log.workouts.some((workout) => workout.date === date) && (
+          <div>
+            <dt>Workout, already added</dt>
+            <dd>+{workoutDayXp} XP</dd>
+          </div>
+        )}
         {bonuses.map((bonus) => (
           <div key={bonus.days}>
             <dt>{bonus.days} days in a row, already added</dt>

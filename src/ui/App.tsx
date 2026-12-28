@@ -21,6 +21,8 @@ import { tabs } from './tabs';
 import { TrophiesScreen } from './TrophiesScreen';
 import { TrophyPopup } from './TrophyPopup';
 import { type Log, useLog } from './useLog';
+import { WeightForm } from './WeightForm';
+import { WorkoutForm } from './WorkoutForm';
 import { useToday } from './useToday';
 
 type LoadState = 'loading' | 'ready' | 'failed';
@@ -101,6 +103,25 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
   async function saveProfile(next: Profile) {
     await onSaveProfile(next);
     await log.setGoalFrom(today, goalOf(next));
+    if (next.weightKg !== profile.weightKg) await saveWeighIn(today, next.weightKg);
+  }
+
+  /** The first weigh-in also records the weight from the day the player started, to compare with. */
+  const saveWeighIn = (date: string, kg: number) =>
+    log.saveWeighIns([
+      ...(log.weighIns.length === 0 && profile.createdOn < date
+        ? [{ date: profile.createdOn, kg: profile.weightKg }]
+        : []),
+      { date, kg },
+    ]);
+
+  /** The latest weigh-in is the player's weight, so it moves the goal too. */
+  async function weighIn(date: string, kg: number) {
+    await saveWeighIn(date, kg);
+    if (kg === profile.weightKg || log.weighIns.some((entry) => entry.date > date)) return;
+    const next = { ...profile, weightKg: kg };
+    await onSaveProfile(next);
+    await log.setGoalFrom(today, goalOf(next));
   }
 
   return (
@@ -123,6 +144,11 @@ function Game({ storage, products, profile, foodLog, onSaveProfile }: GameProps)
           <Route path="/copy/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="copy" />} />
           <Route path="/item/:id" element={<ItemRoute log={log} today={today} />} />
           <Route path="/result/:date" element={<ResultRoute log={log} today={today} />} />
+          <Route path="/workout/:date/:id" element={<WorkoutRoute log={log} today={today} />} />
+          <Route
+            path="/weight/:date"
+            element={<WeightRoute log={log} today={today} currentKg={profile.weightKg} onSave={weighIn} />}
+          />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -263,6 +289,67 @@ function EditItem({ item, log, today }: RouteProps & { item: MealItem }) {
           await log.removeItem(item);
           toDiary();
         }}
+      />
+    </>
+  );
+}
+
+function WorkoutRoute({ log, today }: RouteProps) {
+  const { date, id } = useParams();
+  const navigate = useNavigate();
+  const workout = log.workouts.find((entry) => entry.id === id && entry.date === date);
+  if (!isLoggable(date, today) || (!workout && id !== 'new')) return <Navigate to="/diary" replace />;
+  const toDiary = () => navigate(dayPath(date, today), { replace: true });
+  return (
+    <>
+      <ScreenHeader title="Workout" onBack={toDiary} />
+      <WorkoutForm
+        workout={workout ?? null}
+        earlier={log.workouts}
+        today={today}
+        onSave={async (content) => {
+          await log.saveWorkout({ id: crypto.randomUUID(), date, addedAt: Date.now(), ...workout, ...content });
+          toDiary();
+        }}
+        onRemove={
+          workout &&
+          (async () => {
+            await log.removeWorkout(workout.id);
+            toDiary();
+          })
+        }
+      />
+    </>
+  );
+}
+
+interface WeightRouteProps extends RouteProps {
+  currentKg: number;
+  onSave: (date: string, kg: number) => Promise<void>;
+}
+
+function WeightRoute({ log, today, currentKg, onSave }: WeightRouteProps) {
+  const { date } = useParams();
+  const navigate = useNavigate();
+  if (!isLoggable(date, today)) return <Navigate to="/diary" replace />;
+  const saved = log.weighIns.find((entry) => entry.date === date);
+  const toDiary = () => navigate(dayPath(date, today), { replace: true });
+  return (
+    <>
+      <ScreenHeader title="Weight" onBack={toDiary} />
+      <WeightForm
+        currentKg={saved?.kg ?? currentKg}
+        onSave={async (kg) => {
+          await onSave(date, kg);
+          toDiary();
+        }}
+        onRemove={
+          saved &&
+          (async () => {
+            await log.removeWeighIn(date);
+            toDiary();
+          })
+        }
       />
     </>
   );

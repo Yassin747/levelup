@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { type Meal, mealsFrom, totalsFor } from '../logic/meals';
 import type { MealItem, MealSlot } from '../logic/types';
-import { formatDay, formatKcal, slotLabels } from './labels';
+import { formatDayInText, formatKcal, slotLabels } from './labels';
 import { SaveError } from './SaveError';
 import { ScreenHeader } from './ScreenHeader';
 import { useSave } from './useSave';
@@ -36,7 +36,7 @@ export function CopyMealScreen({ items, date, slot, today, onCopy, onBack }: Pro
               <button type="button" className="food-row" onClick={() => void save(() => onCopy(meal))}>
                 <span className="food-name">
                   <span>
-                    {slotLabels[meal.slot]}, {formatDay(meal.date, today).replace(/^[TY]/, (c) => c.toLowerCase())}
+                    {slotLabels[meal.slot]}, {formatDayInText(meal.date, today)}
                   </span>
                   <span className="hint">{meal.items.map((item) => item.food.name).join(', ')}</span>
                 </span>

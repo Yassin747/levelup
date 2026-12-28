@@ -49,6 +49,11 @@ export const streakBonuses = [
 /** Going from level n to the next takes n times this. */
 export const xpPerLevelStep = 100;
 
+/** XP for a day with at least one workout. Weighing in earns none, so nobody feels pushed to do it daily. */
+export const workoutDayXp = 20;
+
+export const workoutLimits = { kg: 1000, reps: 1000 } as const;
+
 /** Limits that catch typing mistakes, not eating habits. */
 export const foodLimits = {
   kcal: { min: 0, max: 10000 },

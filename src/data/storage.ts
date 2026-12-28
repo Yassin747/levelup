@@ -1,4 +1,4 @@
-import type { Day, Food, FoodLog, MealItem, Profile, StreakBonus, Unlock } from '../logic/types';
+import type { Day, Food, FoodLog, MealItem, Profile, StreakBonus, Unlock, WeighIn, Workout } from '../logic/types';
 
 /** Everything the screens may ask of storage. An online backup can sit behind this later. */
 export interface Storage {
@@ -10,6 +10,10 @@ export interface Storage {
   deleteItem(id: string): Promise<void>;
   putDay(day: Day): Promise<void>;
   putUnlocks(unlocks: Unlock[]): Promise<void>;
+  putWorkout(workout: Workout): Promise<void>;
+  deleteWorkout(id: string): Promise<void>;
+  putWeighIns(weighIns: WeighIn[]): Promise<void>;
+  deleteWeighIn(date: string): Promise<void>;
   putFood(food: Food): Promise<void>;
   deleteFood(id: string): Promise<void>;
 }
