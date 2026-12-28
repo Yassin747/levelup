@@ -49,8 +49,10 @@ export interface Food {
   baseQty: number;
   nutrients: Nutrients;
   portions: Portion[];
-  /** An estimate is worked out from a typical recipe. Quick foods were typed straight into a meal. */
-  source: 'usda' | 'estimate' | 'mine' | 'quick';
+  /** An estimate is worked out from a typical recipe, or is a chain's number from another country. */
+  source: 'usda' | 'chain' | 'estimate' | 'mine' | 'quick';
+  /** Whose menu a restaurant item's numbers come from. */
+  valuesFrom?: string;
 }
 
 /** How much was eaten: a number of portions, or of the food's own unit when there is no portion. */

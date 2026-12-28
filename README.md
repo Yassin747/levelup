@@ -27,3 +27,5 @@ Every push to `main` that passes the checks is deployed to GitHub Pages.
 ## Food values
 
 `src/config/foods.json` is built from USDA [FoodData Central](https://fdc.nal.usda.gov/) (public domain): the FNDDS survey foods and SR Legacy. Entries marked `usda` carry the `fdcId` they came from. Entries marked `estimate` are typical recipes worked out from USDA ingredients, and the app labels them as estimates.
+
+`src/config/chains.json` holds restaurant chain menus, per item as sold: kcal, protein, carbs, fat. McDonald's numbers are the ones published for Egypt. The other chains use numbers from another country, named in `valuesFrom`, and the app labels them as estimates.

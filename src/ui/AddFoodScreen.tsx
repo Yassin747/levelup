@@ -19,7 +19,9 @@ interface Props {
 
 type View = { name: 'search' } | { name: 'amount'; food: Food; amount: Amount } | { name: 'new' } | { name: 'quick' };
 
-const MOST_SHOWN = 30;
+const MOST_USUAL = 30;
+/** Enough to browse a whole chain's menu by typing its name. */
+const MOST_FOUND = 80;
 
 const startingAmount = (food: Food): Amount =>
   food.portions[0]
@@ -38,9 +40,9 @@ export function AddFoodScreen({ log, slot, today, onAdd, onBack }: Props) {
   const searching = query.trim() !== '';
   const shown = searching
     ? searchFoods(query, log.allFoods)
-        .slice(0, MOST_SHOWN)
+        .slice(0, MOST_FOUND)
         .map((food) => ({ food, last: lastAmounts.get(food.id) ?? startingAmount(food) }))
-    : usual.slice(0, MOST_SHOWN);
+    : usual.slice(0, MOST_USUAL);
 
   const toSearch = () => setView({ name: 'search' });
 
