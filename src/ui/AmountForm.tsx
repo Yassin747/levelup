@@ -20,6 +20,14 @@ interface Props {
 /** The choice for typing grams or ml directly, next to the food's portions. */
 const PLAIN = -1;
 
+function sourceNote({ source, valuesFrom }: Food): string | null {
+  if (source === 'chain') return `Numbers from ${valuesFrom}.`;
+  if (source !== 'estimate') return null;
+  return valuesFrom
+    ? `Estimate. Numbers from ${valuesFrom}, so sizes and recipes in Egypt may differ.`
+    : 'Estimate from a typical recipe. The real number depends on who made it.';
+}
+
 export function AmountForm({ food, initial, saveLabel, onSave, onRemove }: Props) {
   // A logged portion may no longer be on the list if the food was changed since.
   const known = food.portions.some(({ name, qty }) => name === initial.portion?.name && qty === initial.portion.qty);
@@ -56,9 +64,7 @@ export function AmountForm({ food, initial, saveLabel, onSave, onRemove }: Props
             {food.nameAr}
           </p>
         )}
-        {food.source === 'estimate' && (
-          <p className="hint">Estimate from a typical recipe. The real number depends on who made it.</p>
-        )}
+        {sourceNote(food) && <p className="hint">{sourceNote(food)}</p>}
       </div>
       {portions.length > 0 && (
         <ChoiceGroup

@@ -55,3 +55,13 @@ test('ranks by how often and how recently, and leaves out deleted foods', () => 
   expect(usualFoods(items, known, today, 5).map(({ food }) => food.id)).toEqual(['rice', 'bread']);
   expect(usualFoods(items, known, today, 1)).toHaveLength(1);
 });
+
+test('finds restaurant items by dish, or a whole menu by the chain’s name', () => {
+  expect(names('big mac')[0]).toBe("Big Mac (McDonald's)");
+  expect(names('zinger')).toContain('Zinger Burger (KFC)');
+  for (const typed of ['chilis', "Chili's", 'chili’s', 'تشيليز']) {
+    expect(names(typed).filter((name) => name.endsWith("(Chili's)")).length, typed).toBeGreaterThan(40);
+  }
+  expect(names('mcdonalds nuggets')).toHaveLength(3);
+  expect(names('buffalo burger')[0]).toMatch(/^Restaurant/);
+});
