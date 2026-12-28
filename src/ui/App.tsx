@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useParams } from 'react-router';
+import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import type { Storage } from '../data/storage';
 import { calculateTarget } from '../logic/calorie';
 import { isDate } from '../logic/dates';
@@ -118,9 +118,14 @@ function Game({ storage, profile, foodLog, onSaveProfile }: GameProps) {
 }
 
 function Tabs() {
+  const screen = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (screen.current) screen.current.scrollTop = 0;
+  }, [pathname]);
   return (
     <>
-      <main className="screen">
+      <main ref={screen} className="screen">
         <Outlet />
       </main>
       <nav className="tab-bar" aria-label="Main">

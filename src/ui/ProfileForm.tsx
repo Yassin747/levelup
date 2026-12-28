@@ -7,6 +7,7 @@ import type { Activity, GoalType, Profile, Sex } from '../logic/types';
 import { ChoiceGroup } from './ChoiceGroup';
 import { activityLabels, formatNumber, goalLabels, sexLabels } from './labels';
 import { NumberField } from './NumberField';
+import { showFirstError } from './showFirstError';
 
 interface Props {
   title: string;
@@ -43,10 +44,7 @@ export function ProfileForm({ title, intro, saveLabel, profile, onSave, onCancel
     event.preventDefault();
     if (!inputs) {
       setShowErrors(true);
-      // Wait for the messages to appear, then bring the first one into view.
-      requestAnimationFrame(() =>
-        form.current?.querySelector('.error')?.closest('.field')?.scrollIntoView({ block: 'center' }),
-      );
+      showFirstError(form.current);
       return;
     }
     try {

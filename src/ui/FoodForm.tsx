@@ -4,6 +4,7 @@ import type { Food } from '../logic/types';
 import { ChoiceGroup } from './ChoiceGroup';
 import { NumberField } from './NumberField';
 import { SaveError } from './SaveError';
+import { showFirstError } from './showFirstError';
 import { TextField } from './TextField';
 import { useSave } from './useSave';
 
@@ -35,11 +36,13 @@ export function FoodForm({ food, suggestedName = '', saveLabel, onSave, onRemove
     error: errors[key],
   });
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const { food: details } = read;
-    if (!details) setShowErrors(true);
-    else void save(() => onSave({ ...details, id: food?.id ?? `mine-${crypto.randomUUID()}`, source: 'mine' }));
+    if (!details) {
+      setShowErrors(true);
+      showFirstError(event.currentTarget);
+    } else void save(() => onSave({ ...details, id: food?.id ?? `mine-${crypto.randomUUID()}`, source: 'mine' }));
   }
 
   return (
