@@ -491,3 +491,17 @@ a.button {
   outline: 3px solid var(--color-text);
   outline-offset: 2px;
 }
+
+.scanner {
+  margin-bottom: 20px;
+}
+
+.scanner video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-outline);
+  border: 3px solid var(--color-gold);
+  margin-bottom: 8px;
+}
