@@ -6,6 +6,9 @@ import { emptyFoodDraft } from '../logic/foodForm';
 import { rice } from '../logic/testFood';
 import { fakeStorage, heading, noProducts, open, press, saved, type } from './testApp';
 
+// Trophies have their own tests. Without them the XP here is easier to follow.
+vi.mock('../config/trophies', () => ({ trophies: [], trophyXp: {} }));
+
 afterEach(cleanup);
 
 const today = localDate(new Date());

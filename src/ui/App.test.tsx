@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { fakeStorage, heading, open, press, saved, type } from './testApp';
+
+// Trophies have their own tests. Without them the XP here is easier to follow.
+vi.mock('../config/trophies', () => ({ trophies: [], trophyXp: {} }));
 
 afterEach(cleanup);
 

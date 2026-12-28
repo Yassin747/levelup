@@ -1,4 +1,5 @@
 import { dayBands, mealsForLoggedDay, streakBonuses, xpPerLevelStep } from '../config/rules';
+import { trophies, trophyXp } from '../config/trophies';
 import { addDays } from './dates';
 import { mealsXp, totalsFor } from './meals';
 import type { FoodLog, MealItem, StreakBonus } from './types';
@@ -51,7 +52,7 @@ export function levelFor(xp: number): Level {
   return { level, into, needed: level * xpPerLevelStep };
 }
 
-function byDate(items: readonly MealItem[]): Map<string, MealItem[]> {
+export function byDate(items: readonly MealItem[]): Map<string, MealItem[]> {
   const days = new Map<string, MealItem[]>();
   for (const item of items) {
     const day = days.get(item.date);
@@ -67,9 +68,12 @@ interface Run {
   length: number;
 }
 
-/** Every unbroken run of logged days, oldest first. */
-function runsOf(items: readonly MealItem[]): Run[] {
-  const dates = [...byDate(items)].filter(([, day]) => isLoggedDay(day)).map(([date]) => date).sort();
+/** The days that count for a streak, oldest first. */
+export const loggedDates = (items: readonly MealItem[]) =>
+  [...byDate(items)].filter(([, day]) => isLoggedDay(day)).map(([date]) => date).sort();
+
+/** Every unbroken run of days, oldest first. The dates must be in order. */
+function runsOf(dates: readonly string[]): Run[] {
   const runs: Run[] = [];
   for (const date of dates) {
     const last = runs.at(-1);
@@ -81,19 +85,22 @@ function runsOf(items: readonly MealItem[]): Run[] {
   return runs;
 }
 
+export const longestRun = (dates: readonly string[]) => Math.max(0, ...runsOf(dates).map((run) => run.length));
+
 /** Today doesn't break a streak until it is over. */
 export function streaksOf(items: readonly MealItem[], today: string): { current: number; best: number } {
-  const runs = runsOf(items);
+  const dates = loggedDates(items);
+  const runs = runsOf(dates);
   const yesterday = addDays(today, -1);
   return {
     current: runs.find((run) => run.end === today || run.end === yesterday)?.length ?? 0,
-    best: Math.max(0, ...runs.map((run) => run.length)),
+    best: longestRun(dates),
   };
 }
 
 /** The bonuses these days have earned on top of the ones the player already has. */
 export function earnedBonuses(items: readonly MealItem[], had: readonly StreakBonus[]): StreakBonus[] {
-  return runsOf(items).flatMap((run) =>
+  return runsOf(loggedDates(items)).flatMap((run) =>
     streakBonuses
       .filter(({ days }) => days <= run.length)
       .filter(({ days }) => !had.some((bonus) => bonus.days === days && bonus.date >= run.start && bonus.date <= run.end))
@@ -101,12 +108,14 @@ export function earnedBonuses(items: readonly MealItem[], had: readonly StreakBo
   );
 }
 
-export function xpFrom({ items, days, bonuses }: Pick<FoodLog, 'items' | 'days' | 'bonuses'>): number {
+export function xpFrom({ items, days, bonuses, unlocks }: Pick<FoodLog, 'items' | 'days' | 'bonuses' | 'unlocks'>): number {
   const eaten = byDate(items);
   const results = days
     .filter((day) => day.finished)
     .reduce((sum, day) => sum + dayResult(eaten.get(day.date) ?? [], day.goalKcal).xp, 0);
-  return mealsXp(items) + results + bonuses.reduce((sum, bonus) => sum + bonus.xp, 0);
+  const had = new Set(unlocks.map(({ id }) => id));
+  const fromTrophies = trophies.filter(({ id }) => had.has(id)).reduce((sum, { tier }) => sum + trophyXp[tier], 0);
+  return mealsXp(items) + results + fromTrophies + bonuses.reduce((sum, bonus) => sum + bonus.xp, 0);
 }
 
 /** Past days with food whose result the player hasn't seen yet, oldest first. */
