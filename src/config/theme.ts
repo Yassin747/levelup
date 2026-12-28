@@ -8,6 +8,9 @@ export const colors = {
   text: '#f3ead2',
   textMuted: '#c9bd9c',
   gold: '#ffc93c',
+  onGold: '#2a1a06',
+  field: '#18241d',
+  error: '#ff9d8a',
 } as const;
 
 export const fonts = {
