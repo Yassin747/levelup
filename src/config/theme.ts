@@ -1,0 +1,29 @@
+/** Every color and font in the app lives here. Components use the CSS variables. */
+export const colors = {
+  background: '#14201a',
+  bar: '#2b2418',
+  panel: '#23342a',
+  outline: '#120d0c',
+  edge: '#6e583d',
+  text: '#f3ead2',
+  textMuted: '#c9bd9c',
+  gold: '#ffc93c',
+} as const;
+
+export const fonts = {
+  heading: "'Jersey 10', ui-monospace, monospace",
+  body: "-apple-system, 'Segoe UI', Roboto, sans-serif",
+} as const;
+
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+export function cssVariables(): Record<string, string> {
+  return Object.fromEntries([
+    ...Object.entries(colors).map(([name, value]) => [`--color-${kebab(name)}`, value]),
+    ...Object.entries(fonts).map(([name, value]) => [`--font-${kebab(name)}`, value]),
+  ]);
+}
+
+export function applyTheme(root: HTMLElement): void {
+  for (const [name, value] of Object.entries(cssVariables())) root.style.setProperty(name, value);
+}
