@@ -36,8 +36,8 @@ test('the look can be changed, survives editing details, and locked outfits stay
   await heading('Home');
   follow('Look and unlocks');
   await heading('Your backyard');
-  fireEvent.click(screen.getByLabelText('Long'));
-  await vi.waitFor(() => expect(storage.saveProfile.mock.calls[0]![0].look).toMatchObject({ long: true, outfit: 0 }));
+  fireEvent.click(screen.getByLabelText('Quiff'));
+  await vi.waitFor(() => expect(storage.saveProfile.mock.calls[0]![0].look).toMatchObject({ style: 2, outfit: 0 }));
   press('Outfits');
   expect((screen.getByLabelText(/Green kit/) as HTMLInputElement).disabled).toBe(true);
   press('Unlocks');
@@ -49,5 +49,5 @@ test('the look can be changed, survives editing details, and locked outfits stay
   type('Weight', '81');
   press('Save changes');
   await heading('Me');
-  expect(storage.saveProfile.mock.calls.at(-1)![0]).toMatchObject({ weightKg: 81, look: { long: true } });
+  expect(storage.saveProfile.mock.calls.at(-1)![0]).toMatchObject({ weightKg: 81, look: { style: 2 } });
 });

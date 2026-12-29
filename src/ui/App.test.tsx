@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { fakeStorage, heading, open, press, saved, type } from './testApp';
+import { colors } from '../config/theme';
+import { fakeStorage, follow, heading, open, press, saved, type } from './testApp';
 
 // Trophies have their own tests. Without them the XP here is easier to follow.
 vi.mock('../config/trophies', () => ({ trophies: [], trophyXp: {} }));
@@ -85,4 +86,17 @@ test('a failed load never looks like a first visit', async () => {
   await screen.findByText(/Nothing was deleted/);
   press('Try again');
   await heading('Home');
+});
+
+test('the strip around the clock has the color of the top of the page', async () => {
+  const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  open(fakeStorage(saved));
+  await heading('Home');
+  expect(meta.content).toBe(colors.bar);
+  follow('Look and unlocks');
+  await heading('Your backyard');
+  expect(meta.content).toBe(colors.background);
+  press(/Back/);
+  expect(meta.content).toBe(colors.bar);
+  meta.remove();
 });

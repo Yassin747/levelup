@@ -23,7 +23,7 @@ Every push to `main` that passes the checks is deployed to GitHub Pages.
 - `src/logic` rules as plain TypeScript, with no screens or storage
 - `src/data` saving and loading
 - `src/ui` screens
-- `tools/draw-art.py` draws the backyard pictures in `public/art`
+- `public/art` pictures: the backyard, `item-*` and their `shade-*` on the grass, character sheets with seven bodies side by side, hair, cups and small `icon-*` pictures. `src/config/backyardArt.json` says where each one goes in the backyard
 
 ## Food values
 

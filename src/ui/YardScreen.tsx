@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { hairNames, type Needs, outfits, skinNames, yardItems } from '../config/backyard';
+import { hairNames, type Needs, outfits, skinNames, styleNames, yardItems } from '../config/backyard';
 import { trophies } from '../config/trophies';
 import { hasUnlock, lookOf } from '../logic/backyard';
 import { levelFor } from '../logic/game';
 import type { Look, Profile } from '../logic/types';
-import { Backyard } from './Backyard';
+import { Backyard, ItemPicture, OutfitPicture } from './Backyard';
 import { ChoiceGroup } from './ChoiceGroup';
 import { SaveError } from './SaveError';
 import { ScreenHeader } from './ScreenHeader';
@@ -48,19 +48,11 @@ export function YardScreen({ log, profile, today, onChange, onBack }: Props) {
       {part === 'Looks' && (
         <div className="profile-form tight">
           <ChoiceGroup legend="Skin" choices={choices(skinNames)} value={look.skin} onChange={(skin) => change({ skin })} />
+          <ChoiceGroup legend="Hair" grid choices={choices(styleNames)} value={look.style} onChange={(style) => change({ style })} />
           <ChoiceGroup legend="Hair color" choices={choices(hairNames)} value={look.hair} onChange={(hair) => change({ hair })} />
-          <ChoiceGroup
-            legend="Hair"
-            choices={[
-              { value: 'short', name: 'Short' },
-              { value: 'long', name: 'Long' },
-            ]}
-            value={look.long ? 'long' : 'short'}
-            onChange={(length) => change({ long: length === 'long' })}
-          />
           <p className="hint">
-            Your body follows what you log. Workouts build muscle, a long break loses it, and your weight changes your
-            build.
+            Your body follows what you log. Workouts make you more muscular, a long break loses it, and your weight for
+            your height decides where you start.
           </p>
         </div>
       )}
@@ -71,6 +63,7 @@ export function YardScreen({ log, profile, today, onChange, onBack }: Props) {
           choices={outfits.map(({ name, level: needed }, value) => ({
             value,
             name,
+            picture: <OutfitPicture outfit={value} />,
             ...(level < needed && { detail: `Reach level ${needed}`, disabled: true }),
           }))}
           value={look.outfit}
@@ -84,8 +77,11 @@ export function YardScreen({ log, profile, today, onChange, onBack }: Props) {
             const secret = !owned && 'trophy' in needs && trophies.find((trophy) => trophy.id === needs.trophy)?.hidden;
             return (
               <li key={id} className={owned ? 'yard-item' : 'yard-item locked'}>
-                <h3>{secret ? '???' : name}</h3>
-                <p className="hint">{owned ? 'In your backyard.' : describe(needs)}</p>
+                {secret ? <span className="item-picture">?</span> : <ItemPicture id={id} />}
+                <div>
+                  <h3>{secret ? '???' : name}</h3>
+                  <p className="hint">{owned ? 'In your backyard.' : describe(needs)}</p>
+                </div>
               </li>
             );
           })}
