@@ -50,9 +50,94 @@
   outline: 3px solid var(--color-text);
 }
 
-.character {
+/* Whole screen pixels, so every picture in the row is drawn exactly alike and only the movement shows. */
+.moving {
   overflow: hidden;
-  animation: breathe 2.4s steps(1) infinite;
+}
+
+@supports (width: round(1.5px, 1px)) {
+  .moving {
+    width: round(calc(var(--w) * var(--pixel)), 1px);
+  }
+}
+
+.moving img {
+  --step: calc(-100% / var(--frames));
+  display: block;
+  width: calc(100% * var(--frames));
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.moving-fire-pit {
+  animation: every-picture 0.84s steps(6) infinite;
+}
+
+.moving-lights {
+  animation: every-picture 3.2s steps(4) infinite;
+}
+
+.moving-dog {
+  animation: wag 4s step-end infinite;
+}
+
+.moving-chicken {
+  animation: peck 5.3s step-end infinite;
+}
+
+.moving img.moving-punching-bag {
+  /* Hangs straight in the middle picture. */
+  transform: translateX(calc(4 * var(--step)));
+  animation: swing 1.9s step-end infinite alternate;
+}
+
+@keyframes every-picture {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes wag {
+  0%, 8%, 16%, 24%, 32% { transform: translateX(var(--step)); }
+  2%, 10%, 18%, 26%, 34% { transform: translateX(calc(2 * var(--step))); }
+  4%, 12%, 20%, 28%, 36% { transform: translateX(var(--step)); }
+  6%, 14%, 22%, 30%, 38%, 100% { transform: none; }
+}
+
+@keyframes peck {
+  0%, 68%, 100% { transform: none; }
+  50%, 57%, 65% { transform: translateX(var(--step)); }
+  53%, 60% { transform: translateX(calc(2 * var(--step))); }
+}
+
+/* Slow at both ends and fast in the middle, like anything on a chain. */
+@keyframes swing {
+  0% { transform: none; }
+  16% { transform: translateX(var(--step)); }
+  28.5% { transform: translateX(calc(2 * var(--step))); }
+  38% { transform: translateX(calc(3 * var(--step))); }
+  46% { transform: translateX(calc(4 * var(--step))); }
+  54% { transform: translateX(calc(5 * var(--step))); }
+  62% { transform: translateX(calc(6 * var(--step))); }
+  71.5% { transform: translateX(calc(7 * var(--step))); }
+  84%, 100% { transform: translateX(calc(8 * var(--step))); }
+}
+
+.character-part {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The two parts meet at the waist, row 84 of 130, and overlap a little so no gap opens. */
+.legs {
+  clip-path: inset(calc(100% * 82 / 130) 0 0);
+}
+
+.breathing {
+  clip-path: inset(0 0 calc(100% * 46 / 130));
+  animation: breathe 3.2s step-end infinite;
 }
 
 .character img {
@@ -65,15 +150,65 @@
   image-rendering: pixelated;
 }
 
+.blink {
+  opacity: 0;
+  animation: blink 5.7s step-end infinite;
+}
+
+.cheering {
+  animation: jump 0.62s 3;
+}
+
 /* One picture pixel up and down. */
 @keyframes breathe {
-  50% {
-    transform: translateY(calc(-1 * var(--pixel)));
+  0%, 100% { transform: none; }
+  45% { transform: translateY(calc(-1 * var(--pixel))); }
+}
+
+/* Now and then twice in a row. */
+@keyframes blink {
+  0%, 42.5%, 91.5%, 96.5%, 100% { opacity: 0; }
+  40%, 89%, 94% { opacity: 1; }
+}
+
+@keyframes jump {
+  0%, 12%, 88%, 100% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(calc(-20 * var(--pixel))); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+}
+
+.confetti {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  opacity: 0;
+  animation: confetti 1.7s var(--wait) backwards;
+}
+
+@keyframes confetti {
+  0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  35% {
+    transform: translate(calc(var(--side) * 220px), calc(var(--up) * -150px));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
   }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--side) * 300px), 150px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .character {
-    animation: none;
+  .moving img,
+  .character,
+  .breathing,
+  .blink,
+  .confetti i {
+    animation: none !important;
   }
 }

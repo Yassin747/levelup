@@ -604,6 +604,7 @@ a.button {
 }
 
 .toast {
+  position: relative;
   text-align: center;
 }
 
@@ -653,6 +654,26 @@ h3 {
 .bar.small {
   height: 12px;
   margin: 6px 0 2px;
+}
+
+.popup-back > .confetti {
+  top: 45%;
+}
+
+.popup .cup {
+  animation: pop 0.5s backwards;
+}
+
+@keyframes pop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.25); }
+  80% { transform: scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup .cup {
+    animation: none;
+  }
 }
 
 .popup-back {

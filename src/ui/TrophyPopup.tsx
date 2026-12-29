@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { type Trophy, trophyXp } from '../config/trophies';
 import { itemForTrophy } from '../logic/backyard';
 import { ItemPicture } from './Backyard';
+import { Confetti } from './Confetti';
 import { Cup } from './Cup';
 
 interface Props {
@@ -40,6 +41,7 @@ export function TrophyPopup({ trophies, onClose }: Props) {
           Nice!
         </button>
       </div>
+      <Confetti />
     </div>
   );
 }

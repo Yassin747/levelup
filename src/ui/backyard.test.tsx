@@ -19,6 +19,17 @@ test('a trophy puts its item in the backyard', async () => {
   expect(screen.getByRole('img', { name: 'You in your backyard, with dumbbells.' })).toBeTruthy();
 });
 
+test('the character celebrates a trophy once, after its pop-up is closed', async () => {
+  open(fakeStorage(saved, { workouts }));
+  await screen.findByText('Adds to your backyard: Dumbbells');
+  const cheering = () => document.querySelector('.cheering');
+  expect(cheering()).toBeNull();
+  press('Nice!');
+  // jsdom has no AnimationEvent, so React listens for the prefixed name there and animationName is added by hand.
+  fireEvent(cheering()!, Object.assign(new Event('webkitAnimationEnd', { bubbles: true }), { animationName: 'jump' }));
+  expect(cheering()).toBeNull();
+});
+
 test('the top bar previews what the next level brings, on every tab', async () => {
   open(fakeStorage(saved));
   await heading('Home');
