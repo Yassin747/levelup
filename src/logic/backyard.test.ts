@@ -27,6 +27,7 @@ test('every item has a picture, and every trophy it needs exists', () => {
 test('every picture the backyard can ask for exists', () => {
   const names = [
     'backyard', 'grass', 'item-deck-chair-lit',
+    ...skinNames.map((_, skin) => `blink-${skin}`),
     ...Object.keys(art.shades).map((id) => `shade-${id}`),
     ...yardItems.map(({ id }) => `icon-${id}`),
     ...skinNames.map((_, skin) => `skin-${skin}`),

@@ -7,14 +7,23 @@ import { CalorieMeter } from './CalorieMeter';
 import { formatKcal, formatNumber, slotLabels } from './labels';
 import type { Log } from './useLog';
 
-export function HomeScreen({ log, profile, today }: { log: Log; profile: Profile; today: string }) {
+interface Props {
+  log: Log;
+  profile: Profile;
+  today: string;
+  /** Something was won since the player last saw their backyard. */
+  cheering: boolean;
+  onCheered: () => void;
+}
+
+export function HomeScreen({ log, profile, today, cheering, onCheered }: Props) {
   const [pickingMeal, setPickingMeal] = useState(false);
   const eaten = Math.round(totalsFor(log.items.filter((item) => item.date === today)).kcal);
   const goalKcal = log.goalFor(today);
   return (
     <div className="home">
       <h1 className="unseen">Home</h1>
-      <Backyard log={log} profile={profile} today={today} linked />
+      <Backyard log={log} profile={profile} today={today} linked cheering={cheering} onCheered={onCheered} />
       <div className="home-actions">
         {pickingMeal ? (
           <>

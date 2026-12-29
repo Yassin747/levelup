@@ -10,6 +10,7 @@ import { levelFor, unfinishedDays } from '../logic/game';
 import { emptyLog, type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
 import { AddFoodScreen } from './AddFoodScreen';
 import { AmountForm } from './AmountForm';
+import { Confetti } from './Confetti';
 import { CopyMealScreen } from './CopyMealScreen';
 import { DiaryScreen } from './DiaryScreen';
 import { HomeScreen } from './HomeScreen';
@@ -130,6 +131,10 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
   const today = useToday();
   const log = useLog(storage, foodLog, goalOf(profile), today);
 
+  // The character celebrates a new level or trophy the next time Home is in view.
+  const [cheering, setCheering] = useState(false);
+  const cheer = useCallback(() => setCheering(true), []);
+
   // The next day's result takes the place of Home until the player has seen it.
   const [waiting] = unfinishedDays(log, today);
 
@@ -168,7 +173,15 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
           </Route>
         )}
         <Route element={<Tabs log={log} today={today} />}>
-          {!waiting && <Route path="/" element={<HomeScreen log={log} profile={profile} today={today} />} />}
+          {!waiting && <Route path="/" element={
+            <HomeScreen
+              log={log}
+              profile={profile}
+              today={today}
+              cheering={cheering && log.justUnlocked.length === 0}
+              onCheered={() => setCheering(false)}
+            />
+          } />}
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route path="/trophies" element={<TrophiesScreen log={log} today={today} />} />
@@ -200,9 +213,15 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {log.justUnlocked.length > 0 && (
-        <TrophyPopup trophies={log.justUnlocked} onClose={log.clearJustUnlocked} />
+        <TrophyPopup
+          trophies={log.justUnlocked}
+          onClose={() => {
+            log.clearJustUnlocked();
+            cheer();
+          }}
+        />
       )}
-      <XpToast xp={log.xp} />
+      <XpToast xp={log.xp} onLevelUp={cheer} />
     </div>
   );
 }
@@ -423,7 +442,7 @@ function FoodsRoute({ log }: { log: Log }) {
 const TOAST_MS = 2500;
 
 /** Celebrates XP the moment it is earned. Losing XP by removing food stays quiet. */
-function XpToast({ xp }: { xp: number }) {
+function XpToast({ xp, onLevelUp }: { xp: number; onLevelUp: () => void }) {
   const before = useRef(xp);
   const [gained, setGained] = useState(0);
   const [newLevel, setNewLevel] = useState<number | null>(null);
@@ -437,13 +456,15 @@ function XpToast({ xp }: { xp: number }) {
     setGained(difference);
     setNewLevel(level > oldLevel ? level : null);
     setNewThings(namesForLevels(oldLevel, level));
+    if (level > oldLevel) onLevelUp();
     const timer = setTimeout(() => setGained(0), TOAST_MS);
     return () => clearTimeout(timer);
-  }, [xp]);
+  }, [xp, onLevelUp]);
   return (
     <div role="status" className="toast-area">
       {gained > 0 && (
         <div className="toast">
+          {newLevel !== null && <Confetti />}
           {newLevel !== null && <p className="toast-level">Level {newLevel}!</p>}
           <p>+{gained} XP</p>
           {newThings.length > 0 && <p className="toast-new">New: {newThings.join(', ')}</p>}
