@@ -1,38 +1,35 @@
 import {
   bmiPerMuscleStep,
-  buildSteps,
   muscleHalfLifeDays,
   muscleSteps,
+  neutralBody,
   type Needs,
   outfits,
   type YardItem,
+  weightSteps,
   yardItems,
 } from '../config/backyard';
 import { trophies } from '../config/trophies';
 import { dayNumber } from './dates';
 import type { Look, Profile, Unlock, Workout } from './types';
 
-export interface Body {
-  /** 0 to 4. */
-  muscle: number;
-  /** 0 to 2. */
-  build: number;
-}
-
 const stepsReached = (value: number, steps: readonly number[]) => steps.filter((step) => value >= step).length;
 
-/** The character's body follows what the player logs: training and weight. */
+/**
+ * The character's body follows what the player logs. Weight moves it toward the heavy end and every step
+ * of muscle moves it back, so somebody heavy who trains sees each step too.
+ */
 export function bodyOf(
   { weightKg, heightCm }: Pick<Profile, 'weightKg' | 'heightCm'>,
   workouts: readonly Workout[],
   today: string,
-): Body {
+): number {
   const trained = [...new Set(workouts.map(({ date }) => date))]
     .map((date) => 0.5 ** ((dayNumber(today) - dayNumber(date)) / muscleHalfLifeDays))
     .reduce((sum, share) => sum + share, 0);
   const muscle = stepsReached(trained, muscleSteps);
   const bmi = weightKg / (heightCm / 100) ** 2;
-  return { muscle, build: stepsReached(bmi - muscle * bmiPerMuscleStep, buildSteps) };
+  return neutralBody + muscle - stepsReached(bmi - muscle * bmiPerMuscleStep, weightSteps);
 }
 
 export function hasUnlock(needs: Needs, level: number, unlocks: readonly Unlock[]): boolean {
@@ -53,10 +50,19 @@ export function namesForLevels(from: number, to: number): string[] {
   ];
 }
 
+const TEXTURED_CROP = 1;
+const CURTAINS = 5;
+
 /** What the character wears now. An outfit can be lost again if a level is. */
-export function lookOf({ sex, look }: Pick<Profile, 'sex' | 'look'>, level: number): Look {
-  const chosen = look ?? { skin: 1, hair: 0, long: sex === 'female', outfit: 0 };
-  return { ...chosen, outfit: level >= (outfits[chosen.outfit]?.level ?? Infinity) ? chosen.outfit : 0 };
+export function lookOf({ sex, look }: Pick<Profile, 'sex' | 'look'>, level: number): Required<Omit<Look, 'long'>> {
+  const { skin, hair, outfit, style, long } = look ?? { skin: 1, hair: 1, outfit: 0, long: sex === 'female' };
+  return {
+    skin,
+    hair,
+    // Looks saved before there were hairstyles only know short and long.
+    style: style ?? (long ? CURTAINS : TEXTURED_CROP),
+    outfit: level >= (outfits[outfit]?.level ?? Infinity) ? outfit : 0,
+  };
 }
 
 export interface NextUnlock {

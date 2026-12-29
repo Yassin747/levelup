@@ -1,4 +1,4 @@
-import { hairNames, outfits, skinNames } from '../config/backyard';
+import { hairNames, outfits, skinNames, styleNames } from '../config/backyard';
 import { activityFactors, weeklyRatesKg } from '../config/rules';
 import { isDate } from './dates';
 import { emptyLog, type FoodLog, mealSlots, type Profile } from './types';
@@ -64,7 +64,10 @@ const isProfile = record({
   manualGoalKcal: orNull(isNumber),
   createdOn: isDay,
   look: orMissing(
-    record({ skin: isPlace(skinNames), hair: isPlace(hairNames), long: oneOf([true, false]), outfit: isPlace(outfits) }),
+    record({
+      skin: isPlace(skinNames), hair: isPlace(hairNames), outfit: isPlace(outfits),
+      style: orMissing(isPlace(styleNames)), long: orMissing(oneOf([true, false])),
+    }),
   ),
 });
 

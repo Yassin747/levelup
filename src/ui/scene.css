@@ -1,0 +1,79 @@
+.scene {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.framed .scene {
+  height: auto;
+  aspect-ratio: 390 / 350;
+}
+
+/*
+ * The picture is 421 pixels wide, and at least the middle 390 always show. Row 520, just below the flower
+ * bed, rests above whatever covers the bottom of the box. In a tall box the picture grows until its top
+ * reaches the top.
+ */
+.scene-inside {
+  --floor: 6px;
+  --pixel: max(100cqw / 390, (100cqh - var(--floor)) / 520);
+  position: absolute;
+  top: calc(100cqh - var(--floor) - 520 * var(--pixel));
+  left: calc(50cqw - 210.5 * var(--pixel));
+}
+
+/* The buttons on Home keep the last stretch for themselves. */
+.home .scene-inside {
+  --floor: 134px;
+}
+
+.placed {
+  position: absolute;
+  left: calc(var(--x) * var(--pixel));
+  top: calc(var(--y) * var(--pixel));
+  width: calc(var(--w) * var(--pixel));
+  height: calc(var(--h) * var(--pixel));
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.scene-inside.links {
+  pointer-events: none;
+}
+
+.scene-inside.links a {
+  pointer-events: auto;
+}
+
+.scene-inside.links a:focus-visible {
+  outline: 3px solid var(--color-text);
+}
+
+.character {
+  overflow: hidden;
+  animation: breathe 2.4s steps(1) infinite;
+}
+
+.character img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+/* One picture pixel up and down. */
+@keyframes breathe {
+  50% {
+    transform: translateY(calc(-1 * var(--pixel)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character {
+    animation: none;
+  }
+}
