@@ -28,6 +28,8 @@ export interface Log extends FoodLog {
   /** Trophies unlocked since the player last closed the pop-up. */
   justUnlocked: readonly Trophy[];
   clearJustUnlocked(): void;
+  /** Shows another log without saving it, with these trophies won on top. Only for test mode. */
+  pretend(log: FoodLog, won?: readonly Trophy[]): void;
 }
 
 const replaceBy = <T,>(list: readonly T[], next: readonly T[], key: (entry: T) => string): T[] => {
@@ -90,6 +92,12 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
       allFoods: [...log.foods, ...builtInFoods],
       justUnlocked,
       clearJustUnlocked: () => setJustUnlocked([]),
+      pretend({ items, days, foods, bonuses, unlocks, workouts, weighIns }, won = []) {
+        const had = new Set(unlocks.map(({ id }) => id));
+        const added = won.filter(({ id }) => !had.has(id)).map(({ id }) => ({ id, date: today }));
+        setLog({ items, days, foods, bonuses, unlocks: [...unlocks, ...added], workouts, weighIns });
+        setJustUnlocked(won);
+      },
       goalFor,
       isFinished: (date) => dayFor(date).finished === true,
       addFoods(date, slot, foods) {
@@ -146,5 +154,5 @@ export function useLog(storage: Storage, loaded: FoodLog, currentGoalKcal: numbe
         setLog((current) => ({ ...current, days: replaceBy(current.days, changed, ({ date }) => date) }));
       },
     };
-  }, [storage, log, goalFor, justUnlocked]);
+  }, [storage, log, goalFor, justUnlocked, today]);
 }

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import { openFoodFacts, type ProductSource } from '../data/openFoodFacts';
 import type { Storage } from '../data/storage';
 import type { Backup } from '../logic/backup';
 import { calculateTarget } from '../logic/calorie';
 import { namesForLevels } from '../logic/backyard';
+import { forgetful } from '../logic/debug';
 import { isDate, localDate } from '../logic/dates';
 import { levelFor, unfinishedDays } from '../logic/game';
 import { emptyLog, type FoodLog, type MealItem, type MealSlot, mealSlots, type Profile } from '../logic/types';
@@ -12,6 +13,7 @@ import { AddFoodScreen } from './AddFoodScreen';
 import { AmountForm } from './AmountForm';
 import { Confetti } from './Confetti';
 import { CopyMealScreen } from './CopyMealScreen';
+import { DebugLock, DebugScreen } from './DebugScreen';
 import { DiaryScreen } from './DiaryScreen';
 import { HomeScreen } from './HomeScreen';
 import { MeScreen } from './MeScreen';
@@ -47,6 +49,9 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
   // A restored copy starts the game over with other data.
   const [restores, setRestores] = useState(0);
 
+  // Test mode plays on a copy. The real data waits in storage, untouched, until it ends.
+  const [test, setTest] = useState<{ storage: Storage; profile: Profile; foodLog: FoodLog } | null>(null);
+
   const load = useCallback(() => {
     Promise.all([storage.loadProfile(), storage.loadLog()]).then(
       ([savedProfile, savedLog]) => {
@@ -69,6 +74,12 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
     setFoodLog(backup.log);
     setProfile(backup.profile);
     setRestores((count) => count + 1);
+  }
+
+  function stopTest() {
+    setTest(null);
+    setLoadState('loading');
+    load();
   }
 
   if (loadState === 'loading') return null;
@@ -103,6 +114,21 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
     );
   }
 
+  if (test) {
+    return (
+      <Game
+        key="test"
+        storage={test.storage}
+        products={products}
+        profile={test.profile}
+        foodLog={test.foodLog}
+        onSaveProfile={async (next) => setTest({ ...test, profile: next })}
+        onRestore={async () => {}}
+        onStopTest={stopTest}
+      />
+    );
+  }
+
   return (
     <Game
       key={restores}
@@ -112,6 +138,7 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
       foodLog={foodLog}
       onSaveProfile={save}
       onRestore={restore}
+      onStartTest={(log) => setTest({ storage: forgetful(), profile, foodLog: log })}
     />
   );
 }
@@ -123,11 +150,17 @@ interface GameProps {
   foodLog: FoodLog;
   onSaveProfile: (profile: Profile) => Promise<void>;
   onRestore: (backup: Backup) => Promise<void>;
+  onStartTest?: (log: FoodLog) => void;
+  /** Only there in test mode. */
+  onStopTest?: () => void;
 }
 
 const goalOf = (profile: Profile) => calculateTarget(profile, new Date().getFullYear()).goalKcal;
 
-function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }: GameProps) {
+function Game(props: GameProps) {
+  const { storage, products, profile, foodLog, onSaveProfile, onRestore, onStartTest, onStopTest } = props;
+  const testing = onStopTest !== undefined;
+  const navigate = useNavigate();
   const today = useToday();
   const log = useLog(storage, foodLog, goalOf(profile), today);
 
@@ -185,7 +218,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
           <Route path="/diary" element={<DiaryScreen log={log} date={today} today={today} />} />
           <Route path="/diary/:date" element={<PastDay log={log} today={today} />} />
           <Route path="/trophies" element={<TrophiesScreen log={log} today={today} />} />
-          <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} onSave={saveProfile} onRestore={onRestore} />} />
+          <Route path="/me" element={<MeScreen profile={profile} log={log} today={today} testing={testing} onSave={saveProfile} onRestore={onRestore} />} />
         </Route>
         <Route element={<FullScreen />}>
           <Route path="/add/:date/:slot" element={<MealRoute log={log} products={products} today={today} action="add" />} />
@@ -208,10 +241,46 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
               />
             }
           />
+          <Route
+            path="/debug"
+            element={
+              testing ? (
+                <DebugScreen
+                  log={log}
+                  profile={profile}
+                  today={today}
+                  cheering={cheering && log.justUnlocked.length === 0}
+                  onCheer={cheer}
+                  onCheered={() => setCheering(false)}
+                  onChangeProfile={(next) => void onSaveProfile(next)}
+                  onResult={(date) => navigate(`/result/${date}`)}
+                  onLook={() => navigate('/yard')}
+                  onBack={() => navigate('/me', { replace: true })}
+                />
+              ) : (
+                <DebugLock onOpen={() => onStartTest?.(log)} onBack={() => navigate('/me', { replace: true })} />
+              )
+            }
+          />
           <Route path="/foods" element={<FoodsRoute log={log} />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {testing && (
+        <div className="test-bar" role="group" aria-label="Test mode">
+          <p>Test mode. Nothing is saved.</p>
+          <Link to="/debug">Menu</Link>
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/', { replace: true });
+              onStopTest();
+            }}
+          >
+            Exit
+          </button>
+        </div>
+      )}
       {log.justUnlocked.length > 0 && (
         <TrophyPopup
           trophies={log.justUnlocked}

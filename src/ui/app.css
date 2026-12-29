@@ -1175,3 +1175,69 @@ main > .backup .restore {
   height: calc(24 * var(--block));
   line-height: 1;
 }
+
+/* Test mode: always in view, so nobody logs a real meal in it by mistake. */
+.test-bar {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--color-error);
+  border-top: 3px solid var(--color-outline);
+  color: var(--color-on-gold);
+}
+
+.tab-bar {
+  order: 2;
+}
+
+.app:not(:has(.tab-bar)) .test-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.test-bar p {
+  flex: 1;
+}
+
+.test-bar a,
+.test-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.test-bar a:focus-visible,
+.test-bar button:focus-visible {
+  outline: 3px solid var(--color-on-gold);
+  outline-offset: -3px;
+}
+
+.debug {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.debug-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.debug-buttons .button {
+  min-height: 48px;
+}
+
+.debug-link {
+  margin-bottom: 12px;
+}

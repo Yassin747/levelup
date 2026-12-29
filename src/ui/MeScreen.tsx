@@ -17,13 +17,15 @@ interface Props {
   profile: Profile;
   log: Log;
   today: string;
+  /** Everything shown is a copy to try things on. */
+  testing: boolean;
   onSave: (profile: Profile) => Promise<void>;
   onRestore: (backup: Backup) => Promise<void>;
 }
 
 const parts = ['You', 'Progress', 'Data'] as const;
 
-export function MeScreen({ profile, log, today, onSave, onRestore }: Props) {
+export function MeScreen({ profile, log, today, testing, onSave, onRestore }: Props) {
   const [editing, setEditing] = useState(false);
   const [part, setPart] = useState<(typeof parts)[number]>('You');
 
@@ -101,16 +103,26 @@ export function MeScreen({ profile, log, today, onSave, onRestore }: Props) {
         <>
           <section className="panel goal" aria-label="Your data">
             <h2>Your data</h2>
-            <p>Everything is only on this phone. Save a copy now and then, for example to Files or iCloud Drive.</p>
-            <button
-              type="button"
-              className="button"
-              onClick={() => void shareFile(`levelup-${today}.json`, makeBackup(profile, log, today))}
-            >
-              Save a copy
-            </button>
-            <RestoreFile today={today} replaces onRestore={onRestore} />
+            {/* A copy saved now would hold the made-up data, and restoring would replace the real data. */}
+            {testing ? (
+              <p>Saving and restoring copies is off in test mode.</p>
+            ) : (
+              <>
+                <p>Everything is only on this phone. Save a copy now and then, for example to Files or iCloud Drive.</p>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void shareFile(`levelup-${today}.json`, makeBackup(profile, log, today))}
+                >
+                  Save a copy
+                </button>
+                <RestoreFile today={today} replaces onRestore={onRestore} />
+              </>
+            )}
           </section>
+          <Link to="/debug" className="button debug-link">
+            Debug menu
+          </Link>
           <p className="hint">
             Basic food values come from the US Department of Agriculture’s{' '}
             <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">

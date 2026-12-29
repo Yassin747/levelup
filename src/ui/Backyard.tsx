@@ -63,7 +63,7 @@ export function Backyard({ log, profile, today, linked, cheering, onCheered }: P
         return <Layer key={id} name={`item-${id}${id === 'deck-chair' && has('fire-pit') ? '-lit' : ''}`} box={box} />;
       });
   const look = lookOf(profile, level);
-  const sheet = { width: `${character.bodies * 100}%`, left: `${-100 * bodyOf(profile, log.workouts, today)}%` };
+  const sheet = { width: `${character.bodies * 100}%`, left: `${-100 * (profile.testBody ?? bodyOf(profile, log.workouts, today))}%` };
   const layers = (
     <>
       <img src={picture(`skin-${look.skin}`)} alt="" style={sheet} />
