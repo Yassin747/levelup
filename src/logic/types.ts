@@ -21,6 +21,8 @@ export interface Profile {
   createdOn: string;
   /** How the character looks. Missing until the player changes it. */
   look?: Look;
+  /** The body picked in test mode. Never saved. */
+  testBody?: number;
 }
 
 /** Each number is the place in the lists of config/backyard.ts. */
