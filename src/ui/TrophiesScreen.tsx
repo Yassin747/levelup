@@ -4,7 +4,11 @@ import { itemForTrophy } from '../logic/backyard';
 import { type Stats, statsFrom } from '../logic/trophies';
 import { Cup } from './Cup';
 import { formatDayInText, formatNumber } from './labels';
+import { Segments } from './Segments';
+import { TrophyCabinet } from './TrophyCabinet';
 import type { Log } from './useLog';
+
+const views = ['Cabinet', 'All trophies'] as const;
 
 const tiers: readonly [Tier, string][] = [
   ['platinum', 'Platinum'],
@@ -13,7 +17,18 @@ const tiers: readonly [Tier, string][] = [
   ['bronze', 'Bronze'],
 ];
 
-export function TrophiesScreen({ log, today }: { log: Log; today: string }) {
+export function TrophiesScreen(props: { log: Log; today: string }) {
+  const [view, setView] = useState<(typeof views)[number]>('Cabinet');
+  return (
+    <>
+      <h1 className="unseen">Trophies</h1>
+      <Segments label="Part of this screen" names={views} value={view} onChange={setView} />
+      {view === 'Cabinet' ? <TrophyCabinet unlocks={props.log.unlocks} today={props.today} /> : <AllTrophies {...props} />}
+    </>
+  );
+}
+
+function AllTrophies({ log, today }: { log: Log; today: string }) {
   const stats = statsFrom(log);
   const unlocked = new Map(log.unlocks.map(({ id, date }) => [id, date]));
   // Starts on the trophy that is closest to done.
@@ -25,7 +40,6 @@ export function TrophiesScreen({ log, today }: { log: Log; today: string }) {
   const selected = trophies.find(({ id }) => id === selectedId);
   return (
     <>
-      <h1 className="unseen">Trophies</h1>
       {selected && <Details trophy={selected} date={unlocked.get(selected.id)} stats={stats} today={today} />}
       {tiers.map(([tier, name]) => {
         const inTier = trophies.filter((trophy) => trophy.tier === tier);
@@ -48,7 +62,7 @@ export function TrophiesScreen({ log, today }: { log: Log; today: string }) {
                     aria-pressed={id === selectedId}
                     onClick={() => setSelectedId(id)}
                   >
-                    <Cup tier={has ? tier : 'locked'} />
+                    <Cup tier={tier} locked={!has} secret={hidden && !has} />
                   </button>
                 );
               })}
@@ -74,7 +88,7 @@ function Details({ trophy, date, stats, today }: DetailsProps) {
   const item = itemForTrophy(id);
   return (
     <section className="panel trophy trophy-details" aria-label="Selected trophy" aria-live="polite">
-      <Cup tier={date ? tier : 'locked'} size={4} />
+      <Cup tier={tier} locked={!date} secret={secret} size={2} />
       <div>
         <h3>{secret ? '???' : name}</h3>
         <p>{secret ? 'A hidden trophy. Keep playing to find it.' : text}</p>

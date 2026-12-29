@@ -26,8 +26,12 @@ export interface Profile {
 /** Each number is the place in the lists of config/backyard.ts. */
 export interface Look {
   skin: number;
+  /** The color. */
   hair: number;
-  long: boolean;
+  /** Missing in looks saved before there were hairstyles. */
+  style?: number;
+  /** Only in those older looks. */
+  long?: boolean;
   outfit: number;
 }
 

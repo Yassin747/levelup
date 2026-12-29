@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { type Trophy, trophyXp } from '../config/trophies';
 import { itemForTrophy } from '../logic/backyard';
+import { ItemPicture } from './Backyard';
 import { Cup } from './Cup';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 export function TrophyPopup({ trophies, onClose }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus(), []);
+  const item = trophies.length === 1 ? itemForTrophy(trophies[0]!.id) : undefined;
   const title = trophies.length === 1 ? 'Trophy unlocked!' : `${trophies.length} trophies unlocked!`;
   return (
     <div className="popup-back">
@@ -19,7 +21,7 @@ export function TrophyPopup({ trophies, onClose }: Props) {
         <ul className="food-list">
           {trophies.map(({ id, tier, name, text }) => (
             <li key={id} className="trophy">
-              <Cup tier={tier} size={trophies.length === 1 ? 5 : 3} />
+              <Cup tier={tier} size={trophies.length === 1 ? 2 : 1} />
               <div>
                 <h3>{name}</h3>
                 <p>{text}</p>
@@ -29,6 +31,11 @@ export function TrophyPopup({ trophies, onClose }: Props) {
             </li>
           ))}
         </ul>
+        {item && (
+          <div className="popup-item">
+            <ItemPicture id={item.id} />
+          </div>
+        )}
         <button ref={button} type="button" className="button" onClick={onClose}>
           Nice!
         </button>

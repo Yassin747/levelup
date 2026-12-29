@@ -1,9 +1,10 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 interface Choice<T> {
   value: T;
   name: string;
   detail?: string;
+  picture?: ReactNode;
   disabled?: boolean;
 }
 
@@ -37,6 +38,7 @@ export function ChoiceGroup<T extends string | number>(props: Props<T>) {
               checked={value === choice.value}
               onChange={() => onChange(choice.value)}
             />
+            {choice.picture}
             <span className="choice-name">{choice.name}</span>
             {choice.detail && <span className="hint">{choice.detail}</span>}
           </label>

@@ -29,6 +29,7 @@ import { type Log, useLog } from './useLog';
 import { WeightForm } from './WeightForm';
 import { WorkoutForm } from './WorkoutForm';
 import { useToday } from './useToday';
+import { useTopColor } from './useTopColor';
 
 type LoadState = 'loading' | 'ready' | 'failed';
 
@@ -72,7 +73,8 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
   if (loadState === 'loading') return null;
   if (loadState === 'failed') {
     return (
-      <main className="screen">
+      <main className="app screen">
+        <TopColor />
         <h1>LevelUp</h1>
         <p className="panel">Your saved details couldn’t be opened. Nothing was deleted.</p>
         <button type="button" className="button" onClick={load}>
@@ -84,6 +86,7 @@ export function App({ storage, products = openFoodFacts }: AppProps) {
   if (!profile) {
     return (
       <main className="app screen">
+        <TopColor />
         <ProfileForm
           title="Welcome to LevelUp"
           intro="A few details set your daily calorie goal. They stay on this phone."
@@ -205,6 +208,7 @@ function Game({ storage, products, profile, foodLog, onSaveProfile, onRestore }:
 }
 
 function Tabs({ log, today }: RouteProps) {
+  useTopColor('bar');
   const screen = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -228,7 +232,14 @@ function Tabs({ log, today }: RouteProps) {
   );
 }
 
+/** For pages that start with the app's own background. */
+function TopColor() {
+  useTopColor('background');
+  return null;
+}
+
 function FullScreen() {
+  useTopColor('background');
   return (
     <main className="screen full">
       <Outlet />

@@ -36,6 +36,7 @@ test('trophies earned before the update arrive together', async () => {
 test('tapping a trophy shows its progress, and hidden trophies stay secret', async () => {
   open(fakeStorage(saved, { unlocks: had }), '/trophies');
   await heading('Trophies');
+  press('All trophies');
   const details = () => screen.getByRole('region', { name: 'Selected trophy' }).textContent;
   press('Setup Complete, unlocked');
   expect(details()).toMatch(/Unlocked today/);
@@ -46,4 +47,17 @@ test('tapping a trophy shows its progress, and hidden trophies stay secret', asy
   expect(hidden.length).toBe(6);
   fireEvent.click(hidden[0]!);
   expect(details()).toContain('???');
+});
+
+test('the cabinet holds only trophies that are won, the best first, and tells about the one tapped', async () => {
+  const unlocks = [...had, { id: 'week_warrior', date: '2026-01-02' }];
+  open(fakeStorage(saved, { unlocks }), '/trophies');
+  await heading('Trophies');
+  const plate = () => screen.getByRole('region', { name: 'Selected trophy' }).textContent;
+  expect(plate()).toContain('Setup Complete');
+  const cups = [...document.querySelectorAll('.cabinet-shelf button')].map((cup) => cup.getAttribute('aria-label'));
+  expect(cups).toEqual(['Week Warrior', 'Setup Complete']);
+  press('Week Warrior');
+  expect(plate()).toContain('Log 7 days in a row.');
+  expect(screen.getByText('2 of 38 trophies')).toBeTruthy();
 });
